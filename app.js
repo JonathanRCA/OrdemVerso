@@ -1,7 +1,7 @@
 const STORAGE_KEY = "ordemverso-library-v1";
 const SUPABASE_URL = "https://xqnxubivpoxtcstrwxcr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FC6W9PpIgllYL2QAw47-_w_ReKxjxOI";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabase = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 let currentUser = null;
 let cloudReady = false;
 let cloudSaving = Promise.resolve();
@@ -27,7 +27,7 @@ function loadItems(){try{const saved=localStorage.getItem(STORAGE_KEY);return sa
 function save(){
   localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
   render();
-  if(currentUser&&cloudReady){
+  if(currentUser&&cloudReady&&supabase){
     cloudSaving=cloudSaving.then(async()=>{
       const rows=items.map(item=>({user_id:currentUser.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,created:item.created||Date.now()}));
       if(rows.length){const {error}=await supabase.from("library_items").upsert(rows,{onConflict:"user_id,client_id"});if(error)console.error("Cloud save:",error)}
@@ -160,6 +160,7 @@ async function syncSignedInUser(user){
   cloudReady=true;render();
 }
 async function authAction(mode){
+  if(!supabase){$("auth-message").textContent="A sincronização está temporariamente indisponível. A biblioteca continua funcionando neste dispositivo.";return}
   const email=$("auth-email").value.trim(),password=$("auth-password").value;
   $("auth-message").textContent=mode==="signup"?"Criando sua conta...":"Entrando...";
   const result=mode==="signup"?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});
@@ -173,8 +174,13 @@ $("auth-open").addEventListener("click",()=>{$("auth-message").textContent=curre
 $("auth-close").addEventListener("click",()=>$("auth-dialog").close());
 $("auth-signup").addEventListener("click",()=>authAction("signup"));
 $("auth-form").addEventListener("submit",e=>{e.preventDefault();authAction("login")});
-$("auth-logout").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;cloudReady=false;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem("ordemverso-order-checks");$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=starterItems.slice();orderChecks={};render()});
-supabase.auth.getSession().then(({data})=>{if(data.session)syncSignedInUser(data.session.user)});
-supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser)syncSignedInUser(session.user);if(!session){currentUser=null;cloudReady=false}});
+$("auth-logout").addEventListener("click",async()=>{if(supabase)await supabase.auth.signOut();currentUser=null;cloudReady=false;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem("ordemverso-order-checks");$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=starterItems.slice();orderChecks={};render()});
+if(supabase){
+  supabase.auth.getSession().then(({data})=>{if(data.session)syncSignedInUser(data.session.user)}).catch(error=>console.error("Auth session:",error));
+  supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser)syncSignedInUser(session.user);if(!session){currentUser=null;cloudReady=false}});
+}else{
+  const authButton=$("auth-open");
+  if(authButton)authButton.title="Sincronização indisponível no momento";
+}
 
 render();
