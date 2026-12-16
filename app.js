@@ -1,7 +1,27 @@
 const STORAGE_KEY = "ordemverso-library-v1";
 const SUPABASE_URL = "https://xqnxubivpoxtcstrwxcr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FC6W9PpIgllYL2QAw47-_w_ReKxjxOI";
-const supabase = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let supabase = null;
+let supabaseLoadPromise = null;
+async function ensureSupabase(){
+  if(supabase) return supabase;
+  if(!supabaseLoadPromise){
+    supabaseLoadPromise = new Promise((resolve,reject)=>{
+      if(window.supabase?.createClient){resolve();return}
+      const script=document.createElement("script");
+      script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+      script.async=true;
+      script.onload=resolve;
+      script.onerror=()=>reject(new Error("Não foi possível carregar o serviço de sincronização."));
+      document.head.appendChild(script);
+    }).then(()=>{
+      if(!window.supabase?.createClient) throw new Error("Biblioteca de sincronização indisponível.");
+      supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      return supabase;
+    }).catch(error=>{supabaseLoadPromise=null;throw error});
+  }
+  return await supabaseLoadPromise;
+}
 let currentUser = null;
 let cloudReady = false;
 let cloudSaving = Promise.resolve();
@@ -161,8 +181,9 @@ async function syncSignedInUser(user){
   cloudReady=true;render();
 }
 async function authAction(mode){
-  if(!supabase){$("auth-message").textContent="A sincronização está temporariamente indisponível. A biblioteca continua funcionando neste dispositivo.";return}
   const email=$("auth-email").value.trim(),password=$("auth-password").value;
+  $("auth-message").textContent="Conectando ao serviço de conta...";
+  try{await ensureSupabase()}catch(error){$("auth-message").textContent="A sincronização está indisponível agora. Sua biblioteca local continua funcionando.";console.error(error);return}
   $("auth-message").textContent=mode==="signup"?"Criando sua conta...":"Entrando...";
   const result=mode==="signup"?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});
   if(result.error){$("auth-message").textContent=result.error.message;return}
@@ -176,12 +197,10 @@ $("auth-close").addEventListener("click",()=>$("auth-dialog").close());
 $("auth-signup").addEventListener("click",()=>authAction("signup"));
 $("auth-form").addEventListener("submit",e=>{e.preventDefault();authAction("login")});
 $("auth-logout").addEventListener("click",async()=>{if(supabase)await supabase.auth.signOut();currentUser=null;cloudReady=false;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem("ordemverso-order-checks");$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=starterItems.slice();orderChecks={};render()});
-if(supabase){
+// O SDK do Supabase é carregado em segundo plano para nunca bloquear a navegação.
+ensureSupabase().then(()=>{
   supabase.auth.getSession().then(({data})=>{if(data.session)syncSignedInUser(data.session.user)}).catch(error=>console.error("Auth session:",error));
   supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser)syncSignedInUser(session.user);if(!session){currentUser=null;cloudReady=false}});
-}else{
-  const authButton=$("auth-open");
-  if(authButton)authButton.title="Sincronização indisponível no momento";
-}
+}).catch(error=>console.warn("Sincronização em segundo plano indisponível:",error));
 
 render();
