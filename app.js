@@ -249,31 +249,31 @@ async function loadFeaturedCatalog(){
     ["The Night Beyond the Tricornered Window","Tomoko Yamashita","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["No. 6","Atsuko Asano e Hinoki Kino","Mangá","BL — Boys' Love e ficção científica","BL — Boys' Love"],
     ["The Summer Hikaru Died","Mokumokuren","Mangá","BL — Boys' Love e terror","BL — Boys' Love"],
-    ["Ten Count","Rihito Takarai","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Hitorijime My Hero","Memeco Arii","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Sekaiichi Hatsukoi","Shungiku Nakamura","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Junjou Romantica","Shungiku Nakamura","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Love Stage!!","Eiki Eiki e Taishi Zaou","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Yuri on Ice","Mitsurou Kubo","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Haru wo Daiteita","Youka Nitta","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Hana no Miyako de","Rihito Takarai","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Escape Journey","Ogeretsu Tanaka","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Pink Heart Jam","Shikke","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Therapy Game","Meguru Hinohara","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["The Yakuza’s Bias","Teki Yatsuda","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["The (Pet) Detective Agency","Maki Masaki","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Fangs","Billy Balibally","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Coyote","Ranmaru Zariya","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["MADK","Ryo Suzuri","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["The Pizza Delivery Man and the Gold Palace","U-pi","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Semantic Error","J. Soori","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Payback","Fujoking","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["The Dangerous Convenience Store","945","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Love Tractor","Angrymonster","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["The New Recruit","Zec","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["On or Off","A1","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Unintentional Love Story","PIBI","Mangá","BL — Boys’ Love","BL — Boys' Love"],
-    ["Cherry Blossoms After Winter","Bamwoo","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Ten Count","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Hitorijime My Hero","Memeco Arii","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Sekaiichi Hatsukoi","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Junjou Romantica","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Love Stage!!","Eiki Eiki e Taishi Zaou","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Yuri on Ice","Mitsurou Kubo","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Haru wo Daiteita","Youka Nitta","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Hana no Miyako de","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Escape Journey","Ogeretsu Tanaka","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Pink Heart Jam","Shikke","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Therapy Game","Meguru Hinohara","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Yakuza’s Bias","Teki Yatsuda","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The (Pet) Detective Agency","Maki Masaki","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Fangs","Billy Balibally","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Coyote","Ranmaru Zariya","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["MADK","Ryo Suzuri","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Pizza Delivery Man and the Gold Palace","U-pi","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Semantic Error","J. Soori","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Payback","Fujoking","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Dangerous Convenience Store","945","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Love Tractor","Angrymonster","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The New Recruit","Zec","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["On or Off","A1","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Unintentional Love Story","PIBI","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Cherry Blossoms After Winter","Bamwoo","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["Re:Zero - Starting Life in Another World","Tappei Nagatsuki","Novel","Fantasia"],
     ["Classroom of the Elite","Shogo Kinugasa","Novel","Drama e suspense"],
     ["That Time I Got Reincarnated as a Slime","Fuse","Novel","Fantasia"],
@@ -448,7 +448,7 @@ async function searchCatalog(){
     }else if(type==="BL"){
       const data=await catalogFetch("https://api.jikan.moe/v4/manga?genres=28&q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
       if(sequence!==catalogSearchSequence)return;
-      results=(data.data||[]).map(m=>({id:"jikan-bl-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"BL — Boys’ Love"})).filter(x=>x.title);
+      results=(data.data||[]).map(m=>({id:"jikan-bl-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"BL — Boys' Love"})).filter(x=>x.title);
       const normalizedQuery=query.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
       results=results.filter(x=>x.title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().includes(normalizedQuery)||normalizedQuery.split(" ").some(word=>word.length>2&&x.title.toLowerCase().includes(word)));
     }else if(type==="Mangá"){
@@ -482,7 +482,7 @@ async function searchCatalog(){
     if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
     if(sequence!==catalogSearchSequence)return;
     const withCovers=results.filter(x=>!!x.cover);
-    renderCatalogResults(results.map(x=>({...x,shelf:x.shelf|| (type==="BL"?"BL — Boys’ Love":"")})));
+    renderCatalogResults(results.map(x=>({...x,shelf:x.shelf|| (type==="BL"?"BL — Boys' Love":"")})));
     if(withCovers.length)cacheCatalogCovers(withCovers);
     $("catalog-status").textContent=results.length+" título(s) encontrado(s). Verificando capas ausentes…";
     const missing=results.filter(x=>!x.cover).slice(0,8);
@@ -491,7 +491,7 @@ async function searchCatalog(){
     const enrichedWithCovers=enriched.filter(x=>!!x.cover);
     const enrichedIds=new Set(enrichedWithCovers.map(x=>x.id));
     const finalResults=[...withCovers,...enrichedWithCovers,...results.filter(x=>!x.cover&&!enrichedIds.has(x.id))];
-    renderCatalogResults(finalResults.map(x=>({...x,shelf:""})));
+    renderCatalogResults(finalResults.map(x=>({...x,shelf:type==="BL"?"BL — Boys' Love":""})));
     $("catalog-status").textContent=finalResults.length+" título(s) encontrado(s); "+(finalResults.filter(x=>x.cover).length)+" com capa disponível.";
     if(!finalResults.length)$("catalog-status").textContent="Nenhum título encontrado. Tente outro termo ou confira a grafia.";
   }catch(error){
