@@ -80,3 +80,19 @@ body:has(#catalog-section:not([hidden])) .welcome{display:none!important}
 
 /* Evita que a atualização progressiva das capas reposicione a página durante a rolagem. */
 .catalog-results{overflow-anchor:none}
+
+/* Páginas individuais das obras */
+.catalog-card-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.catalog-card-actions .add-button{font-size:10px;padding:9px 10px}
+.detail-button,.work-back{border:1px solid var(--line);background:var(--panel2);color:#c7b5f4;border-radius:8px;padding:9px 11px;font-size:10px;font-weight:700}
+.work-page{max-width:1000px;margin:4px auto 24px}.work-back{margin-bottom:18px}
+.work-hero{display:grid;grid-template-columns:minmax(170px,250px) minmax(0,1fr);gap:28px;align-items:center;padding:24px;border:1px solid var(--line);background:var(--panel);border-radius:15px}
+.work-cover{height:320px;border-radius:10px;overflow:hidden;background:linear-gradient(140deg,#3e315d,#1c1a26);display:grid;place-items:center;color:#e9ddff;font:700 24px "Space Grotesk";text-align:center;padding:14px}
+.work-cover img{width:100%;height:100%;object-fit:contain}
+.work-heading h2{font:700 clamp(25px,4vw,38px)/1.12 "Space Grotesk";margin:12px 0 16px}
+.work-meta{display:flex;gap:8px;flex-wrap:wrap}.work-meta span{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:7px 10px;color:var(--muted);font-size:11px}
+.work-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}.work-source-link{color:#c2a6ff;font-size:11px;text-decoration:none}
+.work-info-block{margin-top:20px;padding:22px 24px;border:1px solid var(--line);background:var(--panel);border-radius:12px}
+.work-info-block h3{font:600 17px "Space Grotesk";margin:0 0 10px}.work-info-block p{color:var(--muted);line-height:1.8;margin:0;font-size:13px}
+.work-volume-list{color:var(--muted);line-height:1.9}.work-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:18px}
+@media(max-width:620px){.work-hero{grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px}.work-cover{height:165px;font-size:15px}.work-heading h2{font-size:22px;margin:8px 0 10px}.work-meta{gap:5px}.work-meta span{font-size:9px;padding:5px 7px}.work-actions{margin-top:13px;gap:9px}.work-info-block{padding:17px}.catalog-card-actions{gap:5px}.catalog-card-actions .add-button,.detail-button{font-size:9px;padding:8px}}
