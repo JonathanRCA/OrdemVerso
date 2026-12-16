@@ -169,7 +169,7 @@ async function authAction(mode){
   await syncSignedInUser(result.data.user);
   setTimeout(()=>$("auth-dialog").close(),350);
 }
-$("auth-open").addEventListener("click",()=>{$("auth-message").textContent=currentUser?"Conta conectada: "+currentUser.email:"";$("auth-dialog").showModal()});
+$("auth-open").addEventListener("click",()=>{$("auth-message").textContent=currentUser?"Conta conectada: "+currentUser.email:""});
 $("auth-close").addEventListener("click",()=>$("auth-dialog").close());
 $("auth-signup").addEventListener("click",()=>authAction("signup"));
 $("auth-form").addEventListener("submit",e=>{e.preventDefault();authAction("login")});
