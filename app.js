@@ -265,13 +265,19 @@ async function loadFeaturedCatalog(){
   const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   list.forEach(item=>{if(!item.cover&&localCache[norm(item.title)])item.cover=localCache[norm(item.title)]});
   renderCatalogResults(list);
-  await loadCatalogCoverCache(list);
-  renderCatalogResults(list);
-  $("catalog-status").textContent="Pronto para explorar: "+mangaCount+" mangás, "+animeCount+" animes, "+blCount+" BLs e "+chineseCount+" novel chinesa. Atualizando capas em segundo plano…";
-  ensureRealCovers(list,()=>renderCatalogResults(list)).then(enriched=>{
+  $("catalog-status").textContent="Pronto para explorar: "+mangaCount+" mangás, "+animeCount+" animes, "+blCount+" BLs e "+chineseCount+" novel chinesa. Preparando capas no servidor…";
+  const warmItems=list.filter(item=>item.type==="Mangá"||item.type==="Anime").map(item=>({title:item.title,type:item.type}));
+  const finishCoverLoad=async()=>{
+    await loadCatalogCoverCache(list);
+    if(activeView==="discover")renderCatalogResults(list);
+    const enriched=await ensureRealCovers(list,()=>{if(activeView==="discover")renderCatalogResults(list)});
     if(activeView!=="discover")return;
     renderCatalogResults(enriched);
     $("catalog-status").textContent="Catálogo pronto: "+mangaCount+" mangás, "+animeCount+" animes, "+blCount+" BLs e "+chineseCount+" novel chinesa. "+enriched.filter(x=>x.cover).length+" capas encontradas.";
+  };
+  catalogCacheRequest({action:"warm",items:warmItems}).then(finishCoverLoad).catch(error=>{
+    console.warn("Pré-carregamento de capas:",error);
+    finishCoverLoad();
   });
 }
 async function loadCatalogCoverCache(list){
