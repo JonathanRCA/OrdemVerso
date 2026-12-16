@@ -28,4 +28,29 @@ window.ORDER_GUIDES = [
       {label:"Green Lantern Watch — eras e pontos de entrada",url:"https://www.greenlanternwatch.com/comics/reading-orders/where-to-start-with-modern-green-lantern"}
     ]
   }
+
+  ,
+  {
+    id:"batman-primeira-leitura",
+    title:"Batman — por onde começar",
+    universe:"DC",
+    type:"HQ",
+    keywords:["Batman","Bruce Wayne","ordem para ler Batman","ordem de leitura Batman"],
+    creator:"Vários autores; guia introdutório",
+    years:"1987–2012",
+    description:"Uma rota de entrada por histórias marcantes, começando pela origem moderna e avançando por mistérios e fases importantes. É uma ordem recomendada, não uma cronologia obrigatória: Batman tem várias séries e recomeços.",
+    level:"Iniciante",
+    entries:[
+      {phase:"Os primeiros anos",title:"Batman: Ano Um",year:"1987",kind:"Essencial · começo",detail:"Uma origem moderna de Batman e seus primeiros dias em Gotham. Um dos pontos de partida mais indicados para novos leitores.",author:"Frank Miller e David Mazzucchelli",link:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"},
+      {phase:"Os primeiros anos",title:"Batman: O Longo Dia das Bruxas",year:"1996–1997",kind:"Essencial",detail:"Mistério policial situado no começo da carreira do herói; funciona muito bem depois de Ano Um.",author:"Jeph Loeb e Tim Sale",link:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"},
+      {phase:"Os primeiros anos",title:"Batman: Vitória Sombria",year:"1999–2000",kind:"Continuação",detail:"Continua a história iniciada em O Longo Dia das Bruxas e amplia o círculo de aliados de Batman.",author:"Jeph Loeb e Tim Sale",link:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"},
+      {phase:"Clássicos essenciais",title:"Batman: Silêncio",year:"2002–2003",kind:"Essencial",detail:"Uma aventura que reúne personagens importantes do universo do Batman e funciona como apresentação de Gotham.",author:"Jeph Loeb e Jim Lee",link:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"},
+      {phase:"Clássicos essenciais",title:"Batman: Sob o Capuz",year:"2005–2006",kind:"Essencial",detail:"Uma saga importante ligada ao passado de Robin e ao retorno de uma figura marcante da vida de Bruce Wayne.",author:"Judd Winick e colaboradores",link:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"},
+      {phase:"Uma nova fase",title:"Batman: A Corte das Corujas",year:"2011",kind:"Essencial",detail:"Começo de uma fase moderna, com uma ameaça secreta ligada à história de Gotham.",author:"Scott Snyder e Greg Capullo",link:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"},
+      {phase:"Uma nova fase",title:"Batman: A Cidade das Corujas",year:"2012",kind:"Continuação",detail:"Continua diretamente os acontecimentos de A Corte das Corujas.",author:"Scott Snyder e Greg Capullo",link:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"},
+      {phase:"Depois do começo",title:"Escolha uma fase ou história independente",year:"Diversos",kind:"Opcional",detail:"Depois dessas leituras, você pode seguir uma fase completa ou explorar histórias independentes. Não é necessário ler todas as HQs publicadas desde 1939.",author:"Vários autores",link:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"}
+    ],
+    sources:[{label:"DC — Como começar a ler Batman (guia oficial)",url:"https://www.dc.com/blog/2026-01-21/how-to-start-reading-batman-comics"}]
+  }
+
 ];
