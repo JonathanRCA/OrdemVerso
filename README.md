@@ -2,7 +2,7 @@
 
 **Sua jornada por HQs, mangás e animes, em ordem.**
 
-Biblioteca pessoal para organizar títulos, acompanhar progresso, marcar favoritos e consultar guias de leitura e maratona. Site estático, sem dependências de instalação.
+Biblioteca pessoal para organizar títulos, acompanhar progresso, marcar favoritos e consultar guias de leitura e maratona. Site estático com Supabase para contas e sincronização em nuvem.
 
 ## Como executar
 
@@ -25,7 +25,7 @@ Biblioteca pessoal para organizar títulos, acompanhar progresso, marcar favorit
 - Layout responsivo para celular e computador.
 - Guias de leitura com etapas agrupadas por era/saga.
 - Identificação de etapas essenciais, complementares e crossovers.
-- Checklist e progresso de cada guia, salvos no navegador.
+- Checklist e progresso de cada guia, sincronizados com a nuvem quando conectado.
 
 ## Estrutura
 
@@ -33,6 +33,7 @@ Biblioteca pessoal para organizar títulos, acompanhar progresso, marcar favorit
 - `styles.css` — identidade visual e responsividade.
 - `app.js` — biblioteca, filtros e progresso.
 - `orders-data.js` — dados dos guias de leitura.
+- Supabase — autenticação, biblioteca e progresso sincronizados.
 
 ## Guia inicial incluído
 
@@ -40,7 +41,7 @@ A primeira ordem catalogada é **Lanterna Verde — Era Geoff Johns (2004–2013
 
 ## Dados e privacidade
 
-Os dados da biblioteca e as etapas concluídas ficam no armazenamento local do navegador. Ainda não existe conta nem sincronização entre dispositivos. O site não hospeda capítulos, volumes ou episódios; os links externos apontam para referências e páginas de editoras.
+O site usa Supabase Auth para contas e PostgreSQL para sincronizar biblioteca e progresso entre dispositivos. Cada usuário acessa apenas seus próprios registros por políticas Row Level Security (RLS). O navegador mantém uma cópia local para uso sem login. O site não hospeda capítulos, volumes ou episódios; os links externos apontam para referências e páginas de editoras.
 
 ## Próximas evoluções
 
