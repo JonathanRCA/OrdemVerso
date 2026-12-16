@@ -425,7 +425,8 @@ async function searchCatalog(){
     const missing=results.filter(x=>!x.cover).slice(0,8);
     const enriched=await ensureRealCovers(missing);
     if(sequence!==catalogSearchSequence)return;
-    const enrichedWithCovers=enriched.filter(x=>!!x.cover);\n    const enrichedIds=new Set(enrichedWithCovers.map(x=>x.id));
+    const enrichedWithCovers=enriched.filter(x=>!!x.cover);
+    const enrichedIds=new Set(enrichedWithCovers.map(x=>x.id));
     const finalResults=[...withCovers,...enrichedWithCovers,...results.filter(x=>!x.cover&&!enrichedIds.has(x.id))];
     renderCatalogResults(finalResults.map(x=>({...x,shelf:""})));
     $("catalog-status").textContent=finalResults.length+" título(s) encontrado(s); "+(finalResults.filter(x=>x.cover).length)+" com capa disponível.";
