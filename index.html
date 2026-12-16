@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=explore-3">
+  <link rel="stylesheet" href="styles.css?v=explore-4">
 </head>
 <body>
   <aside class="sidebar">
@@ -26,6 +26,7 @@
       <button data-filter-type="HQ"><i class="dot purple"></i> HQs <span id="count-hq">0</span></button>
       <button data-filter-type="Mangá"><i class="dot pink"></i> Mangás <span id="count-manga">0</span></button>
       <button data-filter-type="Anime"><i class="dot blue"></i> Animes <span id="count-anime">0</span></button>
+      <button data-filter-type="Novel"><i class="dot purple"></i> Romances e novels <span id="count-novel">0</span></button>
     </div>
     <div class="sidebar-bottom">
       <div class="mini-card"><div class="mini-icon">✦</div><strong>Sua próxima aventura</strong><p>Descubra uma nova história para acompanhar.</p><button data-view="discover">Explorar catálogo <span>→</span></button></div>
@@ -60,7 +61,7 @@
 
     <section class="library-section" id="library-section">
       <div class="section-heading"><div><div class="eyebrow">SEU ACERVO</div><h2 id="section-title">Minha biblioteca</h2><p id="section-subtitle">Tudo o que você acompanha, em um só lugar.</p></div><button class="text-button" id="clear-filters">Limpar filtros <span>↗</span></button></div>
-      <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Buscar título, universo ou autor..."></label><select id="type-filter" aria-label="Filtrar por tipo"><option value="Todos">Todos os tipos</option><option>HQ</option><option>Mangá</option><option>Anime</option></select><select id="status-filter" aria-label="Filtrar por status"><option value="Todos">Todos os status</option><option value="Quero começar">Quero começar</option><option value="Em andamento">Em andamento</option><option value="Concluído">Concluído</option><option value="Pausado">Pausado</option></select><select id="sort-filter" aria-label="Ordenar"><option value="recent">Adicionados recentemente</option><option value="az">Nome: A–Z</option><option value="progress">Progresso</option></select></div>
+      <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Buscar título, universo ou autor..."></label><select id="type-filter" aria-label="Filtrar por tipo"><option value="Todos">Todos os tipos</option><option>HQ</option><option>Mangá</option><option>Anime</option><option>Novel</option></select><select id="status-filter" aria-label="Filtrar por status"><option value="Todos">Todos os status</option><option value="Quero começar">Quero começar</option><option value="Em andamento">Em andamento</option><option value="Concluído">Concluído</option><option value="Pausado">Pausado</option></select><select id="sort-filter" aria-label="Ordenar"><option value="recent">Adicionados recentemente</option><option value="az">Nome: A–Z</option><option value="progress">Progresso</option></select></div>
       <div class="filter-chips"><button class="chip selected" data-status="Todos">Todos</button><button class="chip" data-status="Em andamento">Em andamento</button><button class="chip" data-status="Quero começar">Quero começar</button><button class="chip" data-status="Concluído">Concluídos</button></div>
       <div class="title-grid" id="title-grid"></div>
       <div class="empty-state" id="empty-state" hidden><div>⌕</div><h3>Nenhum título encontrado</h3><p>Tente mudar os filtros ou adicione um novo título à sua biblioteca.</p><button class="add-button" id="empty-add">＋ Adicionar título</button></div>
@@ -68,7 +69,7 @@
 
 
     <section class="catalog-section" id="catalog-section" hidden>
-      <div class="catalog-heading"><div class="eyebrow">CATÁLOGO EXTERNO</div><h2>Explore HQs e mangás</h2><p>Descubra novas histórias, encontre autores e encontre por onde começar.</p></div>
+      <div class="catalog-heading"><div class="eyebrow">CATÁLOGO EXTERNO</div><h2>Explore HQs, mangás e novels</h2><p>Descubra mangás, romances, light novels e graphic novels.</p></div>
       <section class="interest-panel" aria-labelledby="interest-title">
         <div><span class="eyebrow">SEU PERFIL DE LEITOR</span><h3 id="interest-title">O que você gosta de ler?</h3><p>Marque seus temas favoritos para receber atalhos de descoberta. Você pode mudar isso quando quiser.</p></div>
         <div class="interest-options">
@@ -98,7 +99,7 @@
       <div class="featured-intro"><span class="eyebrow">SELEÇÃO PARA VOCÊ</span><h3>Não sabe o que procurar? Comece por aqui.</h3><p>Uma seleção inicial de HQs e mangás, sem precisar digitar nada.</p></div>
       <div class="catalog-toolbar">
         <label class="search-box"><span>⌕</span><input id="catalog-query" type="search" placeholder="Digite o título ou nome do autor..."></label>
-        <select id="catalog-type" aria-label="Tipo de obra"><option>Mangá</option><option>HQ</option></select>
+        <select id="catalog-type" aria-label="Tipo de obra"><option>Mangá</option><option>HQ</option><option>Novel</option></select>
         <label class="author-toggle"><input id="catalog-by-author" type="checkbox"> Buscar por autor</label>
         <button class="add-button" id="catalog-search">Pesquisar</button>
       </div>
@@ -127,7 +128,7 @@
       <div class="dialog-head"><div><div class="eyebrow">SUA COLEÇÃO</div><h2 id="dialog-title">Adicionar título</h2></div><button type="button" class="close-button" id="close-dialog">×</button></div>
       <input type="hidden" id="edit-id">
       <label>Nome do título<input id="field-title" required maxlength="90" placeholder="Ex.: Batman: Ano Um"></label>
-      <div class="form-row"><label>Tipo<select id="field-type"><option>HQ</option><option>Mangá</option><option>Anime</option></select></label><label>Status<select id="field-status"><option>Quero começar</option><option>Em andamento</option><option>Concluído</option><option>Pausado</option></select></label></div>
+      <div class="form-row"><label>Tipo<select id="field-type"><option>HQ</option><option>Mangá</option><option>Anime</option><option>Novel</option></select></label><label>Status<select id="field-status"><option>Quero começar</option><option>Em andamento</option><option>Concluído</option><option>Pausado</option></select></label></div>
       <label>Universo / franquia<input id="field-universe" maxlength="70" placeholder="Ex.: DC, One Piece, Naruto"></label>
       <label>Autor / estúdio<input id="field-author" maxlength="70" placeholder="Ex.: Frank Miller"></label>
       <div class="form-row"><label>Progresso atual<input id="field-progress" type="number" min="0" value="0"></label><label>Total (opcional)<input id="field-total" type="number" min="0" placeholder="Ex.: 12"></label></div>
@@ -148,6 +149,6 @@
     </form>
   </dialog>
   <script src="orders-data.js"></script>
-  <script src="app.js?v=explore-3"></script>
+  <script src="app.js?v=explore-4"></script>
 </body>
 </html>
