@@ -249,6 +249,31 @@ async function loadFeaturedCatalog(){
     ["The Night Beyond the Tricornered Window","Tomoko Yamashita","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["No. 6","Atsuko Asano e Hinoki Kino","Mangá","BL — Boys' Love e ficção científica","BL — Boys' Love"],
     ["The Summer Hikaru Died","Mokumokuren","Mangá","BL — Boys' Love e terror","BL — Boys' Love"],
+    ["Ten Count","Rihito Takarai","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Hitorijime My Hero","Memeco Arii","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Sekaiichi Hatsukoi","Shungiku Nakamura","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Junjou Romantica","Shungiku Nakamura","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Love Stage!!","Eiki Eiki e Taishi Zaou","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Yuri on Ice","Mitsurou Kubo","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Haru wo Daiteita","Youka Nitta","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Hana no Miyako de","Rihito Takarai","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Escape Journey","Ogeretsu Tanaka","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Pink Heart Jam","Shikke","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Therapy Game","Meguru Hinohara","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["The Yakuza’s Bias","Teki Yatsuda","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["The (Pet) Detective Agency","Maki Masaki","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Fangs","Billy Balibally","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Coyote","Ranmaru Zariya","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["MADK","Ryo Suzuri","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["The Pizza Delivery Man and the Gold Palace","U-pi","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Semantic Error","J. Soori","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Payback","Fujoking","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["The Dangerous Convenience Store","945","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Love Tractor","Angrymonster","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["The New Recruit","Zec","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["On or Off","A1","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Unintentional Love Story","PIBI","Mangá","BL — Boys’ Love","BL — Boys' Love"],
+    ["Cherry Blossoms After Winter","Bamwoo","Mangá","BL — Boys’ Love","BL — Boys' Love"],
     ["Re:Zero - Starting Life in Another World","Tappei Nagatsuki","Novel","Fantasia"],
     ["Classroom of the Elite","Shogo Kinugasa","Novel","Drama e suspense"],
     ["That Time I Got Reincarnated as a Slime","Fuse","Novel","Fantasia"],
@@ -275,6 +300,11 @@ async function loadFeaturedCatalog(){
 async function ensureRealCovers(list,onUpdate){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   let coverCache={};try{coverCache=JSON.parse(localStorage.getItem("ordemverso-cover-cache")||"{}")}catch{}
+  try{
+    await ensureSupabase();
+    const keys=list.map(item=>normalize(item.title)).filter(Boolean);
+    if(keys.length){const {data,error}=await supabase.from("catalog_cover_cache").select("title_key,cover_url").in("title_key",keys);if(!error)(data||[]).forEach(row=>{coverCache[row.title_key]=row.cover_url})}
+  }catch(error){console.warn("Cache remoto de capas indisponível:",error)}
   list.forEach(item=>{if(!item.cover&&coverCache[normalize(item.title)])item.cover=coverCache[normalize(item.title)]});
   onUpdate?.();
   const workers=[...list].sort((a,b)=>Number(b.shelf==="BL — Boys' Love")-Number(a.shelf==="BL — Boys' Love"));let cursor=0;
@@ -318,9 +348,16 @@ async function ensureRealCovers(list,onUpdate){
     }catch(error){console.warn("Open Library capa:",item.title,error)}
     return item;
   }
-  async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item);if(item.cover){coverCache[normalize(item.title)]=item.cover;try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{}}onUpdate?.()}}
+  async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item);if(item.cover){const key=normalize(item.title);coverCache[key]=item.cover;try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{};try{await ensureSupabase();supabase.from("catalog_cover_cache").upsert({title_key:key,title:item.title,cover_url:item.cover,source:item.id?.startsWith("jikan-")?"jikan":item.id?.startsWith("google-")?"google-books":"catalog"},{onConflict:"title_key"}).then(({error})=>{if(error)console.warn("Não foi possível salvar capa no Supabase:",error)})}catch(error){console.warn("Cache remoto de capas:",error)}}onUpdate?.()}}
   await Promise.all(Array.from({length:6},()=>worker()));
   return list;
+}
+function cacheCatalogCovers(list){
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  let cache={};try{cache=JSON.parse(localStorage.getItem("ordemverso-cover-cache")||"{}")}catch{}
+  const rows=[];list.forEach(item=>{if(!item.cover)return;const key=normalize(item.title);cache[key]=item.cover;rows.push({title_key:key,title:item.title,cover_url:item.cover,source:item.id?.startsWith("jikan-")?"jikan":item.id?.startsWith("google-")?"google-books":"catalog"})});
+  try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(cache))}catch{}
+  if(rows.length)ensureSupabase().then(()=>supabase.from("catalog_cover_cache").upsert(rows,{onConflict:"title_key"})).then(({error})=>{if(error)console.warn("Cache de capas:",error)}).catch(error=>console.warn("Cache Supabase:",error));
 }
 function renderCatalogResults(list){
   catalogItems=list;
@@ -408,6 +445,12 @@ async function searchCatalog(){
         const info=entry.volumeInfo||{};
         return {id:"google-"+entry.id,title:info.title||"",author:(info.authors||[]).join(", "),type:"Novel",year:info.publishedDate?.slice(0,4)||"",cover:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||"",url:info.infoLink||"https://books.google.com/books?q="+encodeURIComponent(query),description:info.description||""};
       }).filter(item=>item.title);
+    }else if(type==="BL"){
+      const data=await catalogFetch("https://api.jikan.moe/v4/manga?genres=28&q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
+      if(sequence!==catalogSearchSequence)return;
+      results=(data.data||[]).map(m=>({id:"jikan-bl-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"BL — Boys’ Love"})).filter(x=>x.title);
+      const normalizedQuery=query.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+      results=results.filter(x=>x.title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().includes(normalizedQuery)||normalizedQuery.split(" ").some(word=>word.length>2&&x.title.toLowerCase().includes(word)));
     }else if(type==="Mangá"){
       if(byAuthor){
         const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=3");
@@ -439,7 +482,8 @@ async function searchCatalog(){
     if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
     if(sequence!==catalogSearchSequence)return;
     const withCovers=results.filter(x=>!!x.cover);
-    renderCatalogResults(results.map(x=>({...x,shelf:""})));
+    renderCatalogResults(results.map(x=>({...x,shelf:x.shelf|| (type==="BL"?"BL — Boys’ Love":"")})));
+    if(withCovers.length)cacheCatalogCovers(withCovers);
     $("catalog-status").textContent=results.length+" título(s) encontrado(s). Verificando capas ausentes…";
     const missing=results.filter(x=>!x.cover).slice(0,8);
     const enriched=await ensureRealCovers(missing);
