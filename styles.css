@@ -76,3 +76,7 @@
 
 /* Explorar: oculta o banner de apresentação para uma tela mais limpa. */
 body:has(#catalog-section:not([hidden])) .welcome{display:none!important}
+
+
+/* Evita que a atualização progressiva das capas reposicione a página durante a rolagem. */
+.catalog-results{overflow-anchor:none}
