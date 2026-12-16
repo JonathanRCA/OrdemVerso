@@ -261,15 +261,16 @@ async function loadFeaturedCatalog(){
     ["The Beginning After the End","TurtleMe","Novel","Fantasia"]
   ].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://books.google.com/books?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Novel"?"Light novels e romances":"Mangás por gênero")}));
   const dynamic=[...groupVolumes(manga),...comics];
-  const curatedWithCovers=await ensureRealCovers(curated);
-  const coverById=new Map(curatedWithCovers.map(item=>[item.id,item.cover]));
-  const curatedResults=curated.map(item=>({...item,cover:coverById.get(item.id)||item.cover}));
-  const list=[...dynamic,...curatedResults];
-  renderCatalogResults(list);
+  const list=[...dynamic,...curated];
   const novelCount=curated.filter(item=>item.type==="Novel").length;
   const mangaCount=curated.filter(item=>item.type==="Mangá").length;
   const blCount=curated.filter(item=>item.shelf==="BL — Boys' Love").length;
-  $("catalog-status").textContent="Catálogo ampliado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL na seleção. Capas aparecem quando a fonte disponibiliza imagem.";
+  renderCatalogResults(list);
+  $("catalog-status").textContent="Catálogo carregado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL. Carregando capas em segundo plano…";
+  const enrichedList=await ensureRealCovers(list);
+  renderCatalogResults(enrichedList);
+  const coverCount=enrichedList.filter(item=>!!item.cover).length;
+  $("catalog-status").textContent="Catálogo ampliado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL. "+coverCount+" capas disponíveis.";
 }
 async function ensureRealCovers(list){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
