@@ -17,7 +17,11 @@ const starterItems = [
 ];
 let items = loadItems();
 let activeView = "library";
-let quickStatus = "Todos";\nlet activeGuideId = window.ORDER_GUIDES?.[0]?.id || null;\nlet orderChecks = loadOrderChecks();\nfunction loadOrderChecks(){try{return JSON.parse(localStorage.getItem("ordemverso-order-checks")||"{}")}catch{return {}}}\nfunction saveOrderChecks(){localStorage.setItem("ordemverso-order-checks",JSON.stringify(orderChecks))}
+let quickStatus = "Todos";
+let activeGuideId = window.ORDER_GUIDES?.[0]?.id || null;
+let orderChecks = loadOrderChecks();
+function loadOrderChecks(){try{return JSON.parse(localStorage.getItem("ordemverso-order-checks")||"{}")}catch{return {}}}
+function saveOrderChecks(){localStorage.setItem("ordemverso-order-checks",JSON.stringify(orderChecks))}
 const $ = (id) => document.getElementById(id);
 function loadItems(){try{const saved=localStorage.getItem(STORAGE_KEY);return saved?JSON.parse(saved):starterItems.slice()}catch{return starterItems.slice()}}
 function save(){
