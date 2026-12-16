@@ -231,6 +231,24 @@ async function loadFeaturedCatalog(){
     ["Made in Abyss","Akihito Tsukushi","Mangá","Aventura"],
     ["Vagabond","Takehiko Inoue","Mangá","Drama histórico"],
     ["Kingdom","Yasuhisa Hara","Mangá","Histórico e ação"],
+    ["Fumando Atrás do Supermercado com Você","Jinushi","Mangá","Slice of life e romance"],
+    ["Given","Natsuki Kizu","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Sasaki e Miyano","Shou Harusono","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Doukyusei (Classmates)","Asumiko Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Cherry Magic!","Yuu Toyota","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["My Love Mix-Up!","Wataru Hinekure e Aruko","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Twilight Out of Focus","Jyanome","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["I Cannot Reach You","Mika","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Go for It, Nakamura-kun!!","Syundei","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Our Dining Table","Mita Ori","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Two Lions","Nagisa Furuya","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Seven Days","Venio Tachibana e Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Stranger by the Shore","Kanna Kii","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Restart After Coming Back Home","Cocomi","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Blue Sky Complex","Kei Ichikawa","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Night Beyond the Tricornered Window","Tomoko Yamashita","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["No. 6","Atsuko Asano e Hinoki Kino","Mangá","BL — Boys' Love e ficção científica","BL — Boys' Love"],
+    ["The Summer Hikaru Died","Mokumokuren","Mangá","BL — Boys' Love e terror","BL — Boys' Love"],
     ["Re:Zero - Starting Life in Another World","Tappei Nagatsuki","Novel","Fantasia"],
     ["Classroom of the Elite","Shogo Kinugasa","Novel","Drama e suspense"],
     ["That Time I Got Reincarnated as a Slime","Fuse","Novel","Fantasia"],
@@ -241,7 +259,7 @@ async function loadFeaturedCatalog(){
     ["The Angel Next Door Spoils Me Rotten","Saekisan","Novel","Romance"],
     ["Alya Sometimes Hides Her Feelings in Russian","SunSunSun","Novel","Romance e comédia"],
     ["The Beginning After the End","TurtleMe","Novel","Fantasia"]
-  ].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://books.google.com/books?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[2]==="Novel"?"Light novels e romances":"Mangás por gênero"}));
+  ].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://books.google.com/books?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Novel"?"Light novels e romances":"Mangás por gênero")}));
   const dynamic=[...groupVolumes(manga),...comics];
   const curatedWithCovers=await ensureRealCovers(curated.slice(0,12));
   const coverById=new Map(curatedWithCovers.map(item=>[item.id,item.cover]));
@@ -250,7 +268,8 @@ async function loadFeaturedCatalog(){
   renderCatalogResults(list);
   const novelCount=curated.filter(item=>item.type==="Novel").length;
   const mangaCount=curated.filter(item=>item.type==="Mangá").length;
-  $("catalog-status").textContent="Catálogo ampliado: "+mangaCount+" mangás e "+novelCount+" light novels/romances na seleção. Capas aparecem quando a fonte disponibiliza imagem.";
+  const blCount=curated.filter(item=>item.shelf==="BL — Boys' Love").length;
+  $("catalog-status").textContent="Catálogo ampliado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL na seleção. Capas aparecem quando a fonte disponibiliza imagem.";
 }
 async function ensureRealCovers(list){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
