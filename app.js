@@ -374,8 +374,8 @@ async function ensureRealCovers(list,onUpdate){
     if(image)item.cover=image;
     return item;
   }
-  async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item);if(item.cover){const key=normalize(item.title);coverCache[key]=item.cover;try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{};catalogCacheRequest({action:"put",items:[{title:item.title,cover_url:item.cover,source:item.id?.startsWith("jikan-")?"jikan":item.id?.startsWith("google-")?"google-books":"catalog"}]}).catch(error=>console.warn("Cache remoto de capas:",error))}onUpdate?.()}}
-  await Promise.all(Array.from({length:6},()=>worker()));
+  async function worker(){while(cursor<workers.length){const item=workers[cursor++];try{await enrich(item)}catch(error){console.warn("Falha ao buscar capa; continuando para a próxima obra:",item.title,error)}if(item.cover){const key=normalize(item.title);coverCache[key]=item.cover;try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{};catalogCacheRequest({action:"put",items:[{title:item.title,cover_url:item.cover,source:"catalog"}]}).catch(error=>console.warn("Cache remoto de capas:",error))}onUpdate?.()}}
+  await Promise.all(Array.from({length:2},()=>worker()));
   return list;
 }
 async function catalogCacheRequest(payload){
