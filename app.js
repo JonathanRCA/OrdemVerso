@@ -276,53 +276,59 @@ document.querySelectorAll("[data-example]").forEach(button=>button.addEventListe
   searchCatalog();
 }));
 renderInterestChoices();
+const catalogResponseCache=new Map();
 async function catalogFetch(url){
-  const response=await fetch(url,{headers:{"Accept":"application/json"}});
-  if(!response.ok) throw new Error("A fonte de catálogo respondeu com erro ("+response.status+").");
-  return response.json();
+  if(catalogResponseCache.has(url))return catalogResponseCache.get(url);
+  const pending=(async()=>{
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+    try{const response=await fetch(url,{headers:{"Accept":"application/json"},signal:controller.signal});if(!response.ok)throw new Error("A fonte de catálogo respondeu com erro ("+response.status+").");return await response.json()}
+    finally{clearTimeout(timer)}
+  })();
+  catalogResponseCache.set(url,pending);
+  try{return await pending}catch(error){catalogResponseCache.delete(url);throw error}
 }
+let catalogSearchSequence=0;
 async function searchCatalog(){
   const query=$("catalog-query").value.trim();
   if(!query){$("catalog-status").textContent="Digite um título ou nome de autor.";return}
-  const type=$("catalog-type").value,byAuthor=$("catalog-by-author").checked;
-  $("catalog-search").disabled=true;$("catalog-status").textContent="Pesquisando nos catálogos...";$("catalog-results").innerHTML="";
+  const sequence=++catalogSearchSequence,type=$("catalog-type").value,byAuthor=$("catalog-by-author").checked;
+  $("catalog-search").disabled=true;$("catalog-status").textContent="Buscando: "+query+"…";
+  $("catalog-results").innerHTML='<div class="catalog-loading">Procurando títulos e capas…</div>';
   try{
     let results=[];
     if(type==="Mangá"){
-      try{
-        if(byAuthor){
-          const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=5");
-          const matches=(people.data||[]).slice(0,3);
-          const batches=await Promise.all(matches.map(person=>catalogFetch("https://api.jikan.moe/v4/people/"+person.mal_id+"/manga").catch(()=>({data:[]}))));
-          batches.forEach((batch,index)=>(batch.data||[]).forEach(entry=>{
-            const m=entry.manga||entry;
-            if(m.mal_id)results.push({id:"jikan-"+m.mal_id,title:m.title||"Sem título",author:matches[index].name,type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""});
-          }));
-        }else{
-          const data=await catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
-          results=(data.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""}));
-        }
-      }catch(jikanError){
-        const field=byAuthor?"author":"title";
-        const fallback=await catalogFetch("https://openlibrary.org/search.json?"+field+"="+encodeURIComponent(query)+"&subject=manga&limit=30&fields=key,title,author_name,first_publish_year,cover_i");
-        results=(fallback.docs||[]).filter(book=>book.title).map(book=>({id:"openlibrary-manga-"+book.key,title:book.title,author:(book.author_name||[]).join(", "),type:"Mangá",year:book.first_publish_year||"",cover:book.cover_i?"https://covers.openlibrary.org/b/id/"+book.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+book.key,description:"Registro bibliográfico do Open Library."}));
-        $("catalog-status").textContent="Fonte alternativa ativada: Open Library (Jikan indisponível nesta tentativa).";
+      if(byAuthor){
+        const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=3");
+        if(sequence!==catalogSearchSequence)return;
+        const matches=(people.data||[]).slice(0,3);
+        const batches=await Promise.all(matches.map(person=>catalogFetch("https://api.jikan.moe/v4/people/"+person.mal_id+"/manga").catch(()=>({data:[]}))));
+        batches.forEach((batch,index)=>(batch.data||[]).forEach(entry=>{const m=entry.manga||entry;if(m.mal_id)results.push({id:"jikan-"+m.mal_id,title:m.title||"Sem título",author:matches[index].name,type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""})}));
+      }else{
+        const data=await catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(query)+"&limit=15&order_by=popularity&sort=asc");
+        if(sequence!==catalogSearchSequence)return;
+        results=(data.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""}));
       }
     }else{
-      const field=byAuthor?"author":"title";
-      const url="https://openlibrary.org/search.json?"+field+"="+encodeURIComponent(query)+"&subject=comics&limit=30&fields=key,title,author_name,first_publish_year,cover_i,subject";
-      const data=await catalogFetch(url);
-      results=(data.docs||[]).filter(book=>book.title).map(book=>({id:"openlibrary-"+book.key,title:book.title,author:(book.author_name||[]).join(", "),type:"HQ",year:book.first_publish_year||"",cover:book.cover_i?"https://covers.openlibrary.org/b/id/"+book.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+book.key,description:"Registro bibliográfico do Open Library."}));
+      const field=byAuthor?"author":"title",url="https://openlibrary.org/search.json?"+field+"="+encodeURIComponent(query)+"&subject=comics&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject";
+      const data=await catalogFetch(url);if(sequence!==catalogSearchSequence)return;
+      results=(data.docs||[]).filter(b=>b.title).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library."}));
     }
-    const seen=new Set();results=results.filter(x=>{const k=x.id||x.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,60);
+    const seen=new Set();results=results.filter(x=>{const k=x.id||x.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);
     if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
-    results=await ensureRealCovers(results);
-    renderCatalogResults(results.map(x=>({...x,shelf:""})));
-    $("catalog-status").textContent=results.length+" resultado(s) com capa real encontrada.";
+    if(sequence!==catalogSearchSequence)return;
+    const withCovers=results.filter(x=>!!x.cover);
+    renderCatalogResults(withCovers.map(x=>({...x,shelf:""})));
+    $("catalog-status").textContent=withCovers.length+" resultado(s) com capa. Buscando capas para os demais…";
+    const enriched=await ensureRealCovers(results.filter(x=>!x.cover).slice(0,8));
+    if(sequence!==catalogSearchSequence)return;
+    const finalResults=[...withCovers,...enriched];renderCatalogResults(finalResults.map(x=>({...x,shelf:""})));
+    $("catalog-status").textContent=finalResults.length+" resultado(s) com capa real encontrada.";
+    if(!finalResults.length)$("catalog-status").textContent="Não encontramos capas reais para esta busca. Tente outro termo.";
   }catch(error){
-    $("catalog-status").textContent="Não foi possível consultar o catálogo agora. "+error.message;
+    if(sequence!==catalogSearchSequence)return;
+    $("catalog-status").textContent=error.name==="AbortError"?"A busca demorou demais. Tente novamente.":"Não foi possível consultar o catálogo agora. "+error.message;
     $("catalog-results").innerHTML='<div class="catalog-empty">Tente novamente em instantes.</div>';
-  }finally{$("catalog-search").disabled=false}
+  }finally{if(sequence===catalogSearchSequence)$("catalog-search").disabled=false}
 }
 $("catalog-search").addEventListener("click",searchCatalog);
 $("catalog-query").addEventListener("keydown",e=>{if(e.key==="Enter")searchCatalog()});
