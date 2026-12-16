@@ -266,14 +266,13 @@ async function ensureRealCovers(list){
   return list.filter(item=>!!item.cover);
 }
 function renderCatalogResults(list){
-  list=list.filter(x=>!!x.cover);
   catalogItems=list;
   let lastShelf="";
   const cards=list.map((x,i)=>{
     const heading=x.shelf&&x.shelf!==lastShelf?'<h3 class="catalog-shelf-title">'+escapeHTML(x.shelf)+'</h3>':"";
     lastShelf=x.shelf||lastShelf;
     return heading+`<article class="catalog-card">
-    <div class="catalog-cover"><img src="${escapeHTML(x.cover)}" alt="Capa de ${escapeHTML(x.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.catalog-card')?.remove()"></div>
+    <div class="catalog-cover">${x.cover?'<img src="'+escapeHTML(x.cover)+'" alt="Capa de '+escapeHTML(x.title)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="cover-placeholder"><b>'+escapeHTML(x.title.slice(0,2).toUpperCase())+'</b><small>capa indisponível</small></div>'}</div>
     <div class="catalog-card-body"><span class="catalog-type">${escapeHTML(x.type)} · ${escapeHTML(x.year||"Ano não informado")}</span>
     <h3>${escapeHTML(x.title)}</h3><p>${escapeHTML(x.author||"Autor não informado")}</p>
     ${x.volumes?.length?'<details class="volume-details"><summary>'+x.volumes.length+' volumes/edições encontrados</summary><ol>'+x.volumes.map(v=>'<li>'+escapeHTML(v.title)+'</li>').join("")+'</ol></details>':""}
@@ -344,7 +343,15 @@ async function searchCatalog(){
   $("catalog-results").innerHTML='<div class="catalog-loading">Procurando títulos e capas…</div>';
   try{
     let results=[];
-    if(type==="Mangá"){
+    if(type==="Novel"){
+      const googleUrl="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent((byAuthor?"inauthor:":"intitle:")+query)+"&maxResults=20&printType=books";
+      const data=await catalogFetch(googleUrl);
+      if(sequence!==catalogSearchSequence)return;
+      results=(data.items||[]).map(entry=>{
+        const info=entry.volumeInfo||{};
+        return {id:"google-"+entry.id,title:info.title||"",author:(info.authors||[]).join(", "),type:"Novel",year:info.publishedDate?.slice(0,4)||"",cover:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||"",url:info.infoLink||"https://books.google.com/books?q="+encodeURIComponent(query),description:info.description||""};
+      }).filter(item=>item.title);
+    }else if(type==="Mangá"){
       if(byAuthor){
         const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=3");
         if(sequence!==catalogSearchSequence)return;
@@ -375,13 +382,16 @@ async function searchCatalog(){
     if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
     if(sequence!==catalogSearchSequence)return;
     const withCovers=results.filter(x=>!!x.cover);
-    renderCatalogResults(withCovers.map(x=>({...x,shelf:""})));
-    $("catalog-status").textContent=withCovers.length+" resultado(s) com capa. Buscando capas para os demais…";
-    const enriched=await ensureRealCovers(results.filter(x=>!x.cover).slice(0,8));
+    renderCatalogResults(results.map(x=>({...x,shelf:""})));
+    $("catalog-status").textContent=results.length+" título(s) encontrado(s). Verificando capas ausentes…";
+    const missing=results.filter(x=>!x.cover).slice(0,8);
+    const enriched=await ensureRealCovers(missing);
     if(sequence!==catalogSearchSequence)return;
-    const finalResults=[...withCovers,...enriched];renderCatalogResults(finalResults.map(x=>({...x,shelf:""})));
-    $("catalog-status").textContent=finalResults.length+" resultado(s) com capa real encontrada.";
-    if(!finalResults.length)$("catalog-status").textContent="Não encontramos capas reais para esta busca. Tente outro termo.";
+    const enrichedIds=new Set(enriched.map(x=>x.id));
+    const finalResults=[...withCovers,...enriched,...results.filter(x=>!x.cover&&!enrichedIds.has(x.id))];
+    renderCatalogResults(finalResults.map(x=>({...x,shelf:""})));
+    $("catalog-status").textContent=finalResults.length+" título(s) encontrado(s); "+(finalResults.filter(x=>x.cover).length)+" com capa disponível.";
+    if(!finalResults.length)$("catalog-status").textContent="Nenhum título encontrado. Tente outro termo ou confira a grafia.";
   }catch(error){
     if(sequence!==catalogSearchSequence)return;
     $("catalog-status").textContent=error.name==="AbortError"?"A busca demorou demais. Tente novamente.":"Não foi possível consultar o catálogo agora. "+error.message;
