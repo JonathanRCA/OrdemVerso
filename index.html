@@ -95,6 +95,19 @@
       <div class="dialog-actions"><button type="button" class="cancel-button" id="cancel-dialog">Cancelar</button><button class="add-button" type="submit">Salvar título <span>→</span></button></div>
     </form>
   </dialog>
-  <script src="orders-data.js"></script>\n  <script src="app.js"></script>
+  <dialog id="auth-dialog">
+    <form id="auth-form" method="dialog">
+      <div class="dialog-head"><div><div class="eyebrow">ORDEMVERSO CLOUD</div><h2>Entre na sua conta</h2></div><button type="button" class="close-button" id="auth-close">×</button></div>
+      <p class="auth-help">Crie uma conta ou entre para sincronizar sua biblioteca e seu progresso entre dispositivos.</p>
+      <label>E-mail<input id="auth-email" type="email" autocomplete="email" required placeholder="voce@email.com"></label>
+      <label>Senha<input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></label>
+      <p id="auth-message" class="auth-message" role="status"></p>
+      <div class="dialog-actions"><button type="button" class="cancel-button" id="auth-signup">Criar conta</button><button class="add-button" id="auth-login" type="submit">Entrar →</button></div>
+      <button type="button" class="text-button auth-logout" id="auth-logout" hidden>Sair da conta</button>
+    </form>
+  </dialog>
+  <script src="orders-data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
 </body>
 </html>
