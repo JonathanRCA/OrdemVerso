@@ -131,9 +131,12 @@ $("clear-filters").addEventListener("click",()=>{$("search-input").value="";$("t
 $("theme-toggle").addEventListener("click",()=>document.body.classList.toggle("light-mode"));
 
 function renderOrderGuides(){
- const query=($("order-search").value||"").toLocaleLowerCase("pt-BR");const universe=$("order-universe").value||"Todos";
- const guides=(window.ORDER_GUIDES||[]).filter(g=>(universe==="Todos"||g.universe===universe)&&[g.title,g.universe,g.creator,g.description].join(" ").toLocaleLowerCase("pt-BR").includes(query));
- $("order-guide-list").innerHTML=guides.length?guides.map(g=>`<button class="guide-choice ${g.id===activeGuideId?"active":""}" data-guide="${g.id}"><span class="guide-type">${escapeHTML(g.universe)} · ${escapeHTML(g.type)}</span><strong>${escapeHTML(g.title)}</strong><small>${escapeHTML(g.years)} · ${g.entries.length} etapas</small></button>`).join(""):'<div class="order-empty">Nenhum guia encontrado.</div>';
+ const raw=($("order-search").value||"").toLocaleLowerCase("pt-BR").trim();
+ const query=raw.replace(/ordem\\s+(?:de\\s+leitura|para\\s+ler|pra\\s+ler)\\s*/g,"").replace(/como\\s+ler\\s*/g,"").trim();
+ const universe=$("order-universe").value||"Todos";
+ const guides=(window.ORDER_GUIDES||[]).filter(g=>(universe==="Todos"||g.universe===universe)&&[g.title,g.universe,g.creator,g.description,g.keywords||[]].flat().join(" ").toLocaleLowerCase("pt-BR").includes(query));
+ if(guides.length&&!guides.some(g=>g.id===activeGuideId))activeGuideId=guides[0].id;
+ $("order-guide-list").innerHTML=guides.length?guides.map(g=>`<button class="guide-choice ${g.id===activeGuideId?"active":""}" data-guide="${g.id}"><span class="guide-type">${escapeHTML(g.universe)} · ${escapeHTML(g.type)}</span><strong>${escapeHTML(g.title)}</strong><small>${escapeHTML(g.years)} · ${g.entries.length} etapas</small></button>`).join(""):'<div class="order-empty">Nenhum guia encontrado. Experimente pesquisar pelo nome do herói, como “Batman”.</div>';
 }
 function renderOrderDetail(){
  const guide=(window.ORDER_GUIDES||[]).find(g=>g.id===activeGuideId);if(!guide){$("order-detail").innerHTML='<div class="order-empty">Selecione um guia para ver a ordem.</div>';return}
@@ -143,7 +146,7 @@ function renderOrderDetail(){
 }
 $("order-guide-list").addEventListener("click",e=>{const btn=e.target.closest("[data-guide]");if(!btn)return;activeGuideId=btn.dataset.guide;renderOrderGuides();renderOrderDetail()});
 $("order-detail").addEventListener("change",e=>{const check=e.target.closest("[data-order-check]");if(!check)return;orderChecks[check.dataset.orderCheck]=check.checked;saveOrderChecks();renderOrderDetail()});
-$("order-search").addEventListener("input",renderOrderGuides);$("order-universe").addEventListener("change",renderOrderGuides);
+$("order-search").addEventListener("input",()=>{renderOrderGuides();renderOrderDetail()});$("order-universe").addEventListener("change",()=>{renderOrderGuides();renderOrderDetail()});
 
 
 
@@ -168,7 +171,7 @@ function groupVolumes(results){
   const groups=new Map();
   results.forEach(book=>{
     const raw=book.title||"";
-    const match=raw.match(/^(.*?)(?:[,;:]?\\s*(?:vol(?:ume)?\\.?|v\\.?|#)\\s*\\d+|\\s+\\d+\\s*\\(.*\\))$/i);
+    const match=raw.match(/^(.*?)(?:[,;:]?\s*(?:vol(?:ume)?\\.?|v\\.?|#)\s*\\d+|\s+\\d+\s*\\(.*\\))$/i);
     const base=(match?match[1]:raw).replace(/[,:;–-]+$/,"").trim();
     const key=base.toLocaleLowerCase("pt-BR");
     if(!groups.has(key))groups.set(key,{...book,title:base||raw,volumes:[]});
