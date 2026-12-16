@@ -159,3 +159,96 @@ body:has(#catalog-section:not([hidden])) .welcome{display:none!important}
   .catalog-shelf-title{grid-column:1/-1;width:100%}
 }
 @media(max-width:370px){.catalog-card{grid-template-columns:100px minmax(0,1fr)}.catalog-card-body{padding:10px}.catalog-card h3{font-size:12px}}
+
+
+/* ORDEMVERSO — acabamento visual profissional */
+:root{
+ --bg:#0e0d14;--panel:#171620;--panel2:#201e2b;--line:#302c3b;
+ --text:#f5f2fb;--muted:#a29caf;--purple:#b39aff;--purple2:#805ce5;
+}
+body{background:radial-gradient(ellipse at 75% -15%,#29203b 0,transparent 38%),var(--bg);letter-spacing:.005em}
+button,select,input,textarea{transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b69aff;outline-offset:3px}
+.main{max-width:1560px;margin-left:245px;padding-left:clamp(22px,4vw,58px);padding-right:clamp(22px,4vw,58px)}
+.topbar{position:sticky;top:0;z-index:20;background:#0e0d14eF;backdrop-filter:blur(16px);border-bottom-color:#ffffff12}
+.welcome{border-radius:22px;box-shadow:0 18px 55px #0003}
+.stat-card,.title-card,.catalog-card,.interest-panel,.order-detail,.order-guide-list{border-radius:16px;box-shadow:0 8px 28px #00000016;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.stat-card:hover,.catalog-card:hover,.title-card:hover{border-color:#5c4b7d;box-shadow:0 14px 34px #0003}
+.section-heading h2,.catalog-heading h2{letter-spacing:-.7px}
+.search-box,.toolbar select,.catalog-toolbar select{border-radius:11px;min-height:44px}
+.search-box:focus-within{border-color:#9476df;box-shadow:0 0 0 3px #9476df20}
+.add-button{border-radius:11px;background:linear-gradient(120deg,#a88af5,#7955dc);box-shadow:0 7px 20px #7955dc28}
+.add-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.catalog-section{margin-top:34px}
+.catalog-heading{padding:5px 0 3px}
+.catalog-heading h2{font-size:clamp(25px,3vw,32px)}
+.catalog-heading p{max-width:650px;font-size:12px}
+.catalog-toolbar{gap:11px;margin:20px 0 12px}
+.catalog-toolbar .search-box{max-width:none;flex:1 1 320px}
+.catalog-toolbar select{min-width:155px}
+.catalog-status{font-size:11px;color:#b9a7e8;margin:9px 0}
+.catalog-results{gap:16px;margin-top:18px}
+.catalog-shelf-title{grid-column:1/-1;margin:14px 0 0;padding:0 0 10px;border-bottom:1px solid var(--line);font:600 16px "Space Grotesk";color:#e8e1f5}
+.catalog-card{border-radius:15px;background:linear-gradient(155deg,#1b1925,#15141c);border-color:#302b3b}
+.catalog-cover{background:linear-gradient(145deg,#292238,#17151f);height:230px}
+.catalog-cover img{transition:transform .35s ease}
+.catalog-card:hover .catalog-cover img{transform:scale(1.035)}
+.catalog-card-body{padding:15px}
+.catalog-type{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.catalog-card h3{font-size:14px;line-height:1.35;margin:9px 0 6px}
+.catalog-card p{font-size:11px;line-height:1.5;min-height:32px;color:#aaa4b5}
+.catalog-card-actions{gap:8px}
+.catalog-card-actions .detail-button,.catalog-card-actions .add-button{min-height:39px;border-radius:10px}
+.detail-button{background:#292435;border:1px solid #413750;color:#d8cafa}
+.detail-button:hover{background:#352b48;border-color:#76609b}
+.catalog-card a{font-size:10px;margin-top:12px}
+.catalog-note{margin-top:18px;font-size:10px}
+.work-page{max-width:980px}
+.work-hero{border-radius:22px}
+.work-info-block,.work-fact{box-shadow:0 8px 24px #0002}
+footer{margin-top:60px;padding-top:25px}
+@media(min-width:1000px){.catalog-results{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px) and (min-width:621px){.main{padding-left:26px;padding-right:26px}.catalog-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+ body{background:var(--bg)}
+ .main{margin-left:0!important;width:100%;max-width:none;padding:0 15px calc(100px + env(safe-area-inset-bottom))}
+ .topbar{height:58px;margin:0 -15px;padding:0 16px}
+ .welcome{min-height:0;margin:18px 0 22px;padding:23px 20px;border-radius:17px}
+ .welcome h1{font-size:clamp(27px,8vw,35px)}
+ .welcome-art{display:none}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat-card{min-height:96px;padding:13px;border-radius:13px}
+ .library-section,.catalog-section{margin-top:28px}
+ .section-heading h2,.catalog-heading h2{font-size:24px}
+ .catalog-heading p{font-size:11px}
+ .catalog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:16px 0 10px}
+ .catalog-toolbar .search-box{grid-column:1/-1;width:100%;min-width:0;max-width:none}
+ .catalog-toolbar select{width:100%;min-width:0}
+ .catalog-toolbar .author-toggle{grid-column:1/-1;padding:5px 2px}
+ .catalog-toolbar>.add-button{grid-column:1/-1;width:100%;min-height:46px}
+ .catalog-results{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important;width:100%!important;margin:14px 0 0!important}
+ .catalog-card{display:grid;grid-template-columns:112px minmax(0,1fr);width:100%!important;max-width:none!important;min-width:0;border-radius:14px}
+ .catalog-cover{height:100%;min-height:176px;max-height:220px;align-self:stretch}
+ .catalog-cover img{object-fit:cover}
+ .catalog-card-body{min-width:0;padding:12px;display:flex;flex-direction:column;align-items:stretch}
+ .catalog-card h3{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+ .catalog-card p{font-size:10px;line-height:1.45;min-height:0;margin:4px 0 8px}
+ .catalog-card-actions{display:grid;grid-template-columns:1fr;gap:7px;margin-top:auto;padding-top:9px}
+ .catalog-card-actions button{width:100%;min-height:36px;font-size:10px}
+ .catalog-card a{font-size:10px;margin-top:9px}
+ .catalog-shelf-title{grid-column:1/-1}
+ .catalog-note{font-size:9px;line-height:1.6}
+ .mobile-nav{padding-left:10px;padding-right:10px}
+ .mobile-nav .nav-item{font-size:10px;min-width:0}
+ .work-page{padding:5px 0 22px}
+ .work-hero{padding:15px;border-radius:17px}
+ .work-info-block,.work-fact{border-radius:13px}
+ footer{margin-top:35px}
+}
+@media(max-width:360px){
+ .main{padding-left:11px;padding-right:11px}
+ .catalog-card{grid-template-columns:96px minmax(0,1fr)}
+ .catalog-card-body{padding:10px}
+ .catalog-card h3{font-size:12px}
+ .catalog-card-actions button{font-size:9px;padding:8px 5px}
+}
