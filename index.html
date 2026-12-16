@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111018">
+  <meta name="description" content="Organize sua jornada por HQs, mangás e animes com o OrdemVerso.">
+  <title>OrdemVerso — Sua jornada, em ordem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="OrdemVerso início"><span class="brand-mark">O<span>V</span></span><span>ordem<span class="brand-light">verso</span></span></a>
+    <div class="side-label">MENU PRINCIPAL</div>
+    <nav class="main-nav">
+      <button class="nav-item active" data-view="library"><span>▦</span> Minha biblioteca</button>
+      <button class="nav-item" data-view="discover"><span>✧</span> Explorar</button>
+      <button class="nav-item" data-view="orders"><span>☷</span> Ordens de leitura</button>
+      <button class="nav-item" data-view="favorites"><span>♡</span> Favoritos</button>
+    </nav>
+    <div class="side-label collection-label">SUA COLEÇÃO</div>
+    <div class="collection-links">
+      <button data-filter-type="HQ"><i class="dot purple"></i> HQs <span id="count-hq">0</span></button>
+      <button data-filter-type="Mangá"><i class="dot pink"></i> Mangás <span id="count-manga">0</span></button>
+      <button data-filter-type="Anime"><i class="dot blue"></i> Animes <span id="count-anime">0</span></button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="mini-card"><div class="mini-icon">✦</div><strong>Sua próxima aventura</strong><p>Descubra uma nova história para acompanhar.</p><button data-view="discover">Explorar catálogo <span>→</span></button></div>
+      <div class="profile"><div class="avatar">J</div><div><strong>Minha conta</strong><small>Leitor explorador</small></div><span class="profile-dots">···</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand">ORDEMVERSO <span>✦</span></div>
+      <div class="breadcrumb">Biblioteca <span>/</span> <strong id="breadcrumb-current">Visão geral</strong></div>
+      <div class="top-actions"><span class="local-pill"><i></i> Biblioteca pessoal</span><button class="icon-button" id="theme-toggle" title="Alternar tema">◐</button><button class="add-button" id="open-add"><span>＋</span> Adicionar título</button></div>
+    </header>
+
+    <section class="welcome">
+      <div><div class="eyebrow"><span></span> SEU MULTIVERSO PARTICULAR</div><h1>Toda história tem<br>uma <em>ordem.</em></h1><p>Organize suas leituras e maratonas. Descubra por onde começar e acompanhe cada capítulo da sua jornada.</p></div>
+      <div class="welcome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="art-core">OV</div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span></div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card"><div class="stat-top"><span>TÍTULOS NA BIBLIOTECA</span><span class="stat-icon violet">▤</span></div><strong id="stat-total">0</strong><small>Na sua coleção</small></article>
+      <article class="stat-card"><div class="stat-top"><span>CONCLUÍDOS</span><span class="stat-icon green">✓</span></div><strong id="stat-done">0</strong><small>Histórias finalizadas</small></article>
+      <article class="stat-card"><div class="stat-top"><span>EM ANDAMENTO</span><span class="stat-icon orange">◷</span></div><strong id="stat-progress">0</strong><small>Você está acompanhando</small></article>
+      <article class="stat-card"><div class="stat-top"><span>NA LISTA</span><span class="stat-icon blue">⌑</span></div><strong id="stat-planned">0</strong><small>Próximas aventuras</small></article>
+    </section>
+
+    <section class="library-section" id="library-section">
+      <div class="section-heading"><div><div class="eyebrow">SEU ACERVO</div><h2 id="section-title">Minha biblioteca</h2><p id="section-subtitle">Tudo o que você acompanha, em um só lugar.</p></div><button class="text-button" id="clear-filters">Limpar filtros <span>↗</span></button></div>
+      <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Buscar título, universo ou autor..."></label><select id="type-filter" aria-label="Filtrar por tipo"><option value="Todos">Todos os tipos</option><option>HQ</option><option>Mangá</option><option>Anime</option></select><select id="status-filter" aria-label="Filtrar por status"><option value="Todos">Todos os status</option><option value="Quero começar">Quero começar</option><option value="Em andamento">Em andamento</option><option value="Concluído">Concluído</option><option value="Pausado">Pausado</option></select><select id="sort-filter" aria-label="Ordenar"><option value="recent">Adicionados recentemente</option><option value="az">Nome: A–Z</option><option value="progress">Progresso</option></select></div>
+      <div class="filter-chips"><button class="chip selected" data-status="Todos">Todos</button><button class="chip" data-status="Em andamento">Em andamento</button><button class="chip" data-status="Quero começar">Quero começar</button><button class="chip" data-status="Concluído">Concluídos</button></div>
+      <div class="title-grid" id="title-grid"></div>
+      <div class="empty-state" id="empty-state" hidden><div>⌕</div><h3>Nenhum título encontrado</h3><p>Tente mudar os filtros ou adicione um novo título à sua biblioteca.</p><button class="add-button" id="empty-add">＋ Adicionar título</button></div>
+    </section>
+    <footer>ORDEMVERSO <span>✦</span><small>Feito para quem ama boas histórias.</small></footer>
+  </main>
+
+  <dialog id="title-dialog">
+    <form id="title-form" method="dialog">
+      <div class="dialog-head"><div><div class="eyebrow">SUA COLEÇÃO</div><h2 id="dialog-title">Adicionar título</h2></div><button type="button" class="close-button" id="close-dialog">×</button></div>
+      <input type="hidden" id="edit-id">
+      <label>Nome do título<input id="field-title" required maxlength="90" placeholder="Ex.: Batman: Ano Um"></label>
+      <div class="form-row"><label>Tipo<select id="field-type"><option>HQ</option><option>Mangá</option><option>Anime</option></select></label><label>Status<select id="field-status"><option>Quero começar</option><option>Em andamento</option><option>Concluído</option><option>Pausado</option></select></label></div>
+      <label>Universo / franquia<input id="field-universe" maxlength="70" placeholder="Ex.: DC, One Piece, Naruto"></label>
+      <label>Autor / estúdio<input id="field-author" maxlength="70" placeholder="Ex.: Frank Miller"></label>
+      <div class="form-row"><label>Progresso atual<input id="field-progress" type="number" min="0" value="0"></label><label>Total (opcional)<input id="field-total" type="number" min="0" placeholder="Ex.: 12"></label></div>
+      <label>Link oficial para acompanhar<input id="field-link" type="url" placeholder="https://..."></label>
+      <label>Sinopse curta<textarea id="field-description" rows="3" maxlength="180" placeholder="Do que se trata?"></textarea></label>
+      <div class="dialog-actions"><button type="button" class="cancel-button" id="cancel-dialog">Cancelar</button><button class="add-button" type="submit">Salvar título <span>→</span></button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
