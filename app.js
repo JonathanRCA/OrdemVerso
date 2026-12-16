@@ -428,11 +428,31 @@ function renderCatalogResults(list){
     <div class="catalog-card-body"><span class="catalog-type">${escapeHTML(x.type)} · ${escapeHTML(x.year||"Ano não informado")}</span>
     <h3>${escapeHTML(x.title)}</h3><p>${escapeHTML(x.author||"Autor não informado")}</p>
     ${x.volumes?.length?'<details class="volume-details"><summary>'+x.volumes.length+' volumes/edições encontrados</summary><ol>'+x.volumes.map(v=>'<li>'+escapeHTML(v.title)+'</li>').join("")+'</ol></details>':""}
-    <button class="add-button" data-catalog-add="${i}">＋ ${x.volumes?.length?"Adicionar coleção":"Adicionar à biblioteca"}</button>
+    <div class="catalog-card-actions"><button class="detail-button" data-catalog-detail="${i}">Ver página ↗</button><button class="add-button" data-catalog-add="${i}">＋ ${x.volumes?.length?"Adicionar coleção":"Adicionar à biblioteca"}</button></div>
     ${x.url?'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`;
   }).join("");
   $("catalog-results").innerHTML=cards||'<div class="catalog-empty">Não encontramos uma capa real para estes títulos nesta fonte. Tente outra busca.</div>';
 }
+
+let catalogDetailOpen=false;
+function openCatalogWork(item){
+ if(!item)return;
+ catalogDetailOpen=true;history.pushState({work:item.id},"","#obra/"+encodeURIComponent(item.id));
+ const cover=item.cover?'<img src="'+escapeHTML(item.cover)+'" alt="Capa de '+escapeHTML(item.title)+'" referrerpolicy="no-referrer">':'<div class="work-cover-placeholder">'+escapeHTML(item.title)+'</div>';
+ const meta=[item.type,item.year||"Ano não informado",item.author||"Autor não informado"];
+ const synopsis=item.description?escapeHTML(item.description):"Não há uma sinopse disponível nesta fonte no momento.";
+ const volumes=item.volumes?.length?'<section class="work-info-block"><h3>Volumes e edições encontrados</h3><ol class="work-volume-list">'+item.volumes.map(v=>'<li>'+escapeHTML(v.title)+'</li>').join("")+'</ol></section>':"";
+ const external=item.url?'<a class="work-source-link" href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener noreferrer">Consultar fonte / editora ↗</a>':"";
+ $("catalog-results").innerHTML='<div class="work-page"><button class="work-back" data-work-back>← Voltar ao catálogo</button><div class="work-hero"><div class="work-cover">'+cover+'</div><div class="work-heading"><span class="catalog-type">'+escapeHTML(item.shelf||item.type)+'</span><h2>'+escapeHTML(item.title)+'</h2><div class="work-meta">'+meta.map(v=>'<span>'+escapeHTML(v)+'</span>').join("")+'</div><div class="work-actions"><button class="add-button" data-work-add="'+escapeHTML(item.id)+'">＋ Adicionar à minha biblioteca</button>'+external+'</div></div></div><section class="work-info-block"><h3>Sobre a obra</h3><p>'+synopsis+'</p></section>'+volumes+'<p class="work-note">O OrdemVerso reúne informações e referências. Não hospeda capítulos, episódios ou edições completas.</p></div>';
+ $("catalog-results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeCatalogWork(){
+ if(!catalogDetailOpen)return;catalogDetailOpen=false;
+ if(location.hash.startsWith("#obra/"))history.pushState({catalog:true},"",location.pathname+location.search);
+ renderCatalogResults(catalogItems);
+}
+window.addEventListener("popstate",()=>{if(catalogDetailOpen){catalogDetailOpen=false;renderCatalogResults(catalogItems)}});
+
 function updateCatalogCoverImages(list){
   const cards=$("catalog-results").querySelectorAll("[data-catalog-card-index]");
   cards.forEach(card=>{
@@ -598,6 +618,15 @@ $("catalog-search").addEventListener("click",searchCatalog);
 $("catalog-type").addEventListener("change",()=>{$("catalog-query").value="";$("catalog-status").textContent="Categoria selecionada. Toque em Explorar para ver as obras."});
 $("catalog-query").addEventListener("keydown",e=>{if(e.key==="Enter")searchCatalog()});
 $("catalog-results").addEventListener("click",e=>{
+  const back=e.target.closest("[data-work-back]");if(back){closeCatalogWork();return}
+  const detail=e.target.closest("[data-catalog-detail]");if(detail){openCatalogWork(catalogItems[Number(detail.dataset.catalogDetail)]);return}
+  const workAdd=e.target.closest("[data-work-add]");
+  if(workAdd){
+    const found=catalogItems.find(x=>String(x.id)===workAdd.dataset.workAdd);if(!found)return;
+    if(items.some(item=>item.title.toLowerCase()===found.title.toLowerCase()&&item.type===found.type)){$("catalog-status").textContent="Esse título já está na sua biblioteca.";return}
+    items.unshift({id:"catalog-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title:found.title,type:found.type,universe:"",author:found.author,status:"Quero começar",progress:0,total:found.volumes?.length||0,description:found.description||"",link:found.url||"",cover_url:found.cover||"",favorite:false,created:Date.now()});
+    save();$("catalog-status").textContent="Adicionado à sua biblioteca.";workAdd.textContent="✓ Adicionado à biblioteca";workAdd.disabled=true;return;
+  }
   const button=e.target.closest("[data-catalog-add]");if(!button)return;
   const found=catalogItems[Number(button.dataset.catalogAdd)];if(!found)return;
   if(items.some(item=>item.title.toLowerCase()===found.title.toLowerCase()&&item.type===found.type)){
