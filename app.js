@@ -1,4 +1,10 @@
 const STORAGE_KEY = "ordemverso-library-v1";
+const SUPABASE_URL = "https://xqnxubivpoxtcstrwxcr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_FC6W9PpIgllYL2QAw47-_w_ReKxjxOI";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+let cloudReady = false;
+let cloudSaving = Promise.resolve();
 const starterItems = [
   {id:"seed-1",title:"Batman: Ano Um",type:"HQ",universe:"DC",author:"Frank Miller e David Mazzucchelli",status:"Quero começar",progress:0,total:4,description:"Uma releitura das origens do Batman.",link:"https://www.dc.com/characters/batman",favorite:true,created:1},
   {id:"seed-2",title:"Lanterna Verde: Renascimento",type:"HQ",universe:"DC",author:"Geoff Johns",status:"Em andamento",progress:2,total:6,description:"O retorno de Hal Jordan ao universo dos Lanternas.",link:"https://www.dc.com/characters/green-lantern",favorite:false,created:2},
@@ -14,7 +20,16 @@ let activeView = "library";
 let quickStatus = "Todos";\nlet activeGuideId = window.ORDER_GUIDES?.[0]?.id || null;\nconst orderChecks = loadOrderChecks();\nfunction loadOrderChecks(){try{return JSON.parse(localStorage.getItem("ordemverso-order-checks")||"{}")}catch{return {}}}\nfunction saveOrderChecks(){localStorage.setItem("ordemverso-order-checks",JSON.stringify(orderChecks))}
 const $ = (id) => document.getElementById(id);
 function loadItems(){try{const saved=localStorage.getItem(STORAGE_KEY);return saved?JSON.parse(saved):starterItems.slice()}catch{return starterItems.slice()}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(items));render()}
+function save(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
+  render();
+  if(currentUser&&cloudReady){
+    cloudSaving=cloudSaving.then(async()=>{
+      const rows=items.map(item=>({user_id:currentUser.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,created:item.created||Date.now()}));
+      if(rows.length){const {error}=await supabase.from("library_items").upsert(rows,{onConflict:"user_id,client_id"});if(error)console.error("Cloud save:",error)}
+    }).catch(error=>console.error("Cloud save:",error));
+  }
+}
 function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function progressPercent(item){if(item.total>0)return Math.min(100,Math.round(item.progress/item.total*100));return item.status==="Concluído"?100:0}
 function renderStats(){
@@ -109,5 +124,53 @@ function renderOrderDetail(){
 $("order-guide-list").addEventListener("click",e=>{const btn=e.target.closest("[data-guide]");if(!btn)return;activeGuideId=btn.dataset.guide;renderOrderGuides();renderOrderDetail()});
 $("order-detail").addEventListener("change",e=>{const check=e.target.closest("[data-order-check]");if(!check)return;orderChecks[check.dataset.orderCheck]=check.checked;saveOrderChecks();renderOrderDetail()});
 $("order-search").addEventListener("input",renderOrderGuides);$("order-universe").addEventListener("change",renderOrderGuides);
+
+
+async function syncSignedInUser(user){
+  currentUser=user;cloudReady=false;
+  $("auth-label").textContent=user?user.email:"Entrar / Criar conta";
+  $("auth-logout").hidden=!user;
+  if(!user){render();return}
+  const [{data:remoteItems,error:itemError},{data:remoteChecks,error:checkError}]=await Promise.all([
+    supabase.from("library_items").select("*").eq("user_id",user.id),
+    supabase.from("guide_progress").select("*").eq("user_id",user.id)
+  ]);
+  if(itemError||checkError){$("auth-message").textContent="Não foi possível carregar seus dados. Tente novamente.";console.error(itemError||checkError);return}
+  if(remoteItems.length){
+    items=remoteItems.map(row=>({id:row.client_id||row.id,title:row.title,type:row.type,universe:row.universe,author:row.author,status:row.status,progress:row.progress,total:row.total,description:row.description,link:row.link,favorite:row.favorite,created:Number(row.created)}));
+  }else{
+    const local=localStorage.getItem(STORAGE_KEY);
+    if(local){
+      try{items=JSON.parse(local)}catch{items=[]}
+      if(items.length){
+        const rows=items.map(item=>({user_id:user.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,created:item.created||Date.now()}));
+        const {error}=await supabase.from("library_items").upsert(rows,{onConflict:"user_id,client_id"});
+        if(error)console.error("Import local library:",error);
+      }
+    }else items=[];
+  }
+  orderChecks={};
+  remoteChecks.forEach(row=>{orderChecks[row.guide_id+"-"+row.entry_index]=row.completed});
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
+  localStorage.setItem("ordemverso-order-checks",JSON.stringify(orderChecks));
+  cloudReady=true;render();
+}
+async function authAction(mode){
+  const email=$("auth-email").value.trim(),password=$("auth-password").value;
+  $("auth-message").textContent=mode==="signup"?"Criando sua conta...":"Entrando...";
+  const result=mode==="signup"?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});
+  if(result.error){$("auth-message").textContent=result.error.message;return}
+  if(mode==="signup"&&!result.data.session){$("auth-message").textContent="Conta criada! Verifique seu e-mail para confirmar o cadastro e depois entre.";return}
+  $("auth-message").textContent="Conectado!";
+  await syncSignedInUser(result.data.user);
+  setTimeout(()=>$("auth-dialog").close(),350);
+}
+$("auth-open").addEventListener("click",()=>{$("auth-message").textContent=currentUser?"Conta conectada: "+currentUser.email:"";$("auth-dialog").showModal()});
+$("auth-close").addEventListener("click",()=>$("auth-dialog").close());
+$("auth-signup").addEventListener("click",()=>authAction("signup"));
+$("auth-form").addEventListener("submit",e=>{e.preventDefault();authAction("login")});
+$("auth-logout").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;cloudReady=false;$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=loadItems();render()});
+supabase.auth.getSession().then(({data})=>{if(data.session)syncSignedInUser(data.session.user)});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser)syncSignedInUser(session.user);if(!session){currentUser=null;cloudReady=false}});
 
 render();
