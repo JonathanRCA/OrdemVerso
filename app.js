@@ -390,13 +390,12 @@ function cacheCatalogCovers(list){
   if(rows.length)catalogCacheRequest({action:"put",items:rows.map(row=>({title:row.title,cover_url:row.cover_url,source:row.source}))}).catch(error=>console.warn("Cache Supabase:",error));
 }
 function renderCatalogResults(list){
-  const preservedScrollY=window.scrollY;
   catalogItems=list;
   let lastShelf="";
   const cards=list.map((x,i)=>{
     const heading=x.shelf&&x.shelf!==lastShelf?'<h3 class="catalog-shelf-title">'+escapeHTML(x.shelf)+'</h3>':"";
     lastShelf=x.shelf||lastShelf;
-    return heading+`<article class="catalog-card">
+    return heading+`<article class="catalog-card" data-catalog-card-index="${i}">
     <div class="catalog-cover">${x.cover?'<img src="'+escapeHTML(x.cover)+'" alt="Capa de '+escapeHTML(x.title)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="cover-placeholder"><b>'+escapeHTML(x.title.slice(0,2).toUpperCase())+'</b><small>capa indisponível</small></div>'}</div>
     <div class="catalog-card-body"><span class="catalog-type">${escapeHTML(x.type)} · ${escapeHTML(x.year||"Ano não informado")}</span>
     <h3>${escapeHTML(x.title)}</h3><p>${escapeHTML(x.author||"Autor não informado")}</p>
@@ -405,7 +404,20 @@ function renderCatalogResults(list){
     ${x.url?'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`;
   }).join("");
   $("catalog-results").innerHTML=cards||'<div class="catalog-empty">Não encontramos uma capa real para estes títulos nesta fonte. Tente outra busca.</div>';
-  requestAnimationFrame(()=>{if(Math.abs(window.scrollY-preservedScrollY)>2)window.scrollTo({top:preservedScrollY,left:0,behavior:"instant"})});
+}
+function updateCatalogCoverImages(list){
+  const cards=$("catalog-results").querySelectorAll("[data-catalog-card-index]");
+  cards.forEach(card=>{
+    const item=list[Number(card.dataset.catalogCardIndex)];
+    if(!item||!item.cover)return;
+    const cover=card.querySelector(".catalog-cover");
+    if(!cover)return;
+    const current=cover.querySelector("img");
+    if(current){if(current.getAttribute("src")!==item.cover)current.src=item.cover;return}
+    const img=document.createElement("img");
+    img.src=item.cover;img.alt="Capa de "+item.title;img.loading="lazy";img.referrerPolicy="no-referrer";
+    cover.replaceChildren(img);
+  });
 }
 function groupVolumes(results){
   const groups=new Map();
