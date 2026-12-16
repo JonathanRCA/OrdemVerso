@@ -267,14 +267,17 @@ async function loadFeaturedCatalog(){
   const blCount=curated.filter(item=>item.shelf==="BL — Boys' Love").length;
   renderCatalogResults(list);
   $("catalog-status").textContent="Catálogo carregado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL. Carregando capas em segundo plano…";
-  const enrichedList=await ensureRealCovers(list);
+  const enrichedList=await ensureRealCovers(list,()=>renderCatalogResults(list));
   renderCatalogResults(enrichedList);
   const coverCount=enrichedList.filter(item=>!!item.cover).length;
   $("catalog-status").textContent="Catálogo ampliado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL. "+coverCount+" capas disponíveis.";
 }
-async function ensureRealCovers(list){
+async function ensureRealCovers(list,onUpdate){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-  const workers=[...list];let cursor=0;
+  let coverCache={};try{coverCache=JSON.parse(localStorage.getItem("ordemverso-cover-cache")||"{}")}catch{}
+  list.forEach(item=>{if(!item.cover&&coverCache[normalize(item.title)])item.cover=coverCache[normalize(item.title)]});
+  onUpdate?.();
+  const workers=[...list].sort((a,b)=>Number(b.shelf==="BL — Boys' Love")-Number(a.shelf==="BL — Boys' Love"));let cursor=0;
   async function enrich(item){
     if(item.cover)return item;
     const target=normalize(item.title),author=item.author?.split(",")[0]||"";
@@ -315,8 +318,8 @@ async function ensureRealCovers(list){
     }catch(error){console.warn("Open Library capa:",item.title,error)}
     return item;
   }
-  async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item)}}
-  await Promise.all(Array.from({length:4},()=>worker()));
+  async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item);if(item.cover){coverCache[normalize(item.title)]=item.cover;try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{}}onUpdate?.()}}
+  await Promise.all(Array.from({length:6},()=>worker()));
   return list;
 }
 function renderCatalogResults(list){
