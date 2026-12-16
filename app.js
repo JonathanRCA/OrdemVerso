@@ -169,7 +169,7 @@ $("auth-open").addEventListener("click",()=>{$("auth-message").textContent=curre
 $("auth-close").addEventListener("click",()=>$("auth-dialog").close());
 $("auth-signup").addEventListener("click",()=>authAction("signup"));
 $("auth-form").addEventListener("submit",e=>{e.preventDefault();authAction("login")});
-$("auth-logout").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;cloudReady=false;$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=loadItems();render()});
+$("auth-logout").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;cloudReady=false;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem("ordemverso-order-checks");$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=starterItems.slice();orderChecks={};render()});
 supabase.auth.getSession().then(({data})=>{if(data.session)syncSignedInUser(data.session.user)});
 supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser)syncSignedInUser(session.user);if(!session){currentUser=null;cloudReady=false}});
 
