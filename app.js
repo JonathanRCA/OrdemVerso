@@ -318,7 +318,6 @@ async function loadFeaturedCatalog(){
   const novelCount=curated.filter(item=>item.type==="Novel").length;
   const mangaCount=curated.filter(item=>item.type==="Mangá").length;
   const blCount=curated.filter(item=>item.shelf==="BL — Boys' Love").length;
-  renderCatalogResults(list);
   $("catalog-status").textContent="Catálogo carregado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL. Carregando capas em segundo plano…";
   const enrichedList=await ensureRealCovers(list,()=>renderCatalogResults(list));
   renderCatalogResults(enrichedList);
@@ -362,21 +361,22 @@ async function ensureRealCovers(list,onUpdate){
       const match=(data.items||[]).map(entry=>{const info=entry.volumeInfo||{};return {ok:similar(info.title),image:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||""}}).find(x=>x.ok&&x.image);
       if(match){item.cover=match.image.replace(/^http:/,"https:");return item}
     }catch(error){console.warn("Google Books capa:",item.title,error)}
-    if(item.type==="Mangá"){
+    if(item.type==="Mangá"||item.type==="Anime"){
       try{
-        const data=await catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(item.title)+"&limit=8");
+        const endpoint=item.type==="Anime"?"anime":"manga";
+        const data=await catalogFetch("https://api.jikan.moe/v4/"+endpoint+"?q="+encodeURIComponent(item.title)+"&limit=8");
         const match=(data.data||[]).find(entry=>similar(entry.title)||similar(entry.title_english)||similar(entry.title_japanese));
         const image=match?.images?.jpg?.large_image_url||match?.images?.jpg?.image_url;
         if(image){item.cover=image;return item}
       }catch(error){console.warn("Jikan capa:",item.title,error)}
     }
     // AniList: fonte complementar para mangás e light novels.
-    if(item.type==="Mangá"||item.type==="Novel"){
+    if(item.type==="Mangá"||item.type==="Novel"||item.type==="Anime"){
       try{
         const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
         let data;
         try{
-          const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:"query ($search: String) { Media(search: $search, type: MANGA) { title { romaji english native } coverImage { extraLarge large } } }",variables:{search:item.title}}),signal:controller.signal});
+          const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:"query ($search: String, $type: MediaType) { Media(search: $search, type: $type) { title { romaji english native } coverImage { extraLarge large } } }",variables:{search:item.title,type:item.type==="Anime"?"ANIME":"MANGA"}}),signal:controller.signal});
           if(!response.ok)throw new Error("AniList indisponível");
           data=await response.json();
         }finally{clearTimeout(timer)}
