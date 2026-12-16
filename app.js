@@ -176,17 +176,24 @@ async function searchCatalog(){
   try{
     let results=[];
     if(type==="Mangá"){
-      if(byAuthor){
-        const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=5");
-        const matches=(people.data||[]).slice(0,3);
-        const batches=await Promise.all(matches.map(person=>catalogFetch("https://api.jikan.moe/v4/people/"+person.mal_id+"/manga").catch(()=>({data:[]}))));
-        batches.forEach((batch,index)=>(batch.data||[]).forEach(entry=>{
-          const m=entry.manga||entry;
-          if(m.mal_id)results.push({id:"jikan-"+m.mal_id,title:m.title||"Sem título",author:matches[index].name,type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""});
-        }));
-      }else{
-        const data=await catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
-        results=(data.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""}));
+      try{
+        if(byAuthor){
+          const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=5");
+          const matches=(people.data||[]).slice(0,3);
+          const batches=await Promise.all(matches.map(person=>catalogFetch("https://api.jikan.moe/v4/people/"+person.mal_id+"/manga").catch(()=>({data:[]}))));
+          batches.forEach((batch,index)=>(batch.data||[]).forEach(entry=>{
+            const m=entry.manga||entry;
+            if(m.mal_id)results.push({id:"jikan-"+m.mal_id,title:m.title||"Sem título",author:matches[index].name,type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""});
+          }));
+        }else{
+          const data=await catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
+          results=(data.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""}));
+        }
+      }catch(jikanError){
+        const field=byAuthor?"author":"title";
+        const fallback=await catalogFetch("https://openlibrary.org/search.json?"+field+"="+encodeURIComponent(query)+"&subject=manga&limit=30&fields=key,title,author_name,first_publish_year,cover_i");
+        results=(fallback.docs||[]).filter(book=>book.title).map(book=>({id:"openlibrary-manga-"+book.key,title:book.title,author:(book.author_name||[]).join(", "),type:"Mangá",year:book.first_publish_year||"",cover:book.cover_i?"https://covers.openlibrary.org/b/id/"+book.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+book.key,description:"Registro bibliográfico do Open Library."}));
+        $("catalog-status").textContent="Fonte alternativa ativada: Open Library (Jikan indisponível nesta tentativa).";
       }
     }else{
       const field=byAuthor?"author":"title";
