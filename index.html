@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=nav-fix-2">
+  <link rel="stylesheet" href="styles.css?v=explore-2">
 </head>
 <body>
   <aside class="sidebar">
@@ -68,7 +68,29 @@
 
 
     <section class="catalog-section" id="catalog-section" hidden>
-      <div class="catalog-heading"><div class="eyebrow">CATÁLOGO EXTERNO</div><h2>Explore HQs e mangás</h2><p>Pesquise por obra ou por autor. Escolha o que deseja guardar na sua biblioteca.</p></div>
+      <div class="catalog-heading"><div class="eyebrow">CATÁLOGO EXTERNO</div><h2>Explore HQs e mangás</h2><p>Descubra novas histórias, encontre autores e encontre por onde começar.</p></div>
+      <section class="interest-panel" aria-labelledby="interest-title">
+        <div><span class="eyebrow">SEU PERFIL DE LEITOR</span><h3 id="interest-title">O que você gosta de ler?</h3><p>Marque seus temas favoritos para receber atalhos de descoberta. Você pode mudar isso quando quiser.</p></div>
+        <div class="interest-options">
+          <label><input type="checkbox" name="interest" value="Super-heróis"> Super-heróis</label>
+          <label><input type="checkbox" name="interest" value="Ação e aventura"> Ação e aventura</label>
+          <label><input type="checkbox" name="interest" value="Fantasia"> Fantasia</label>
+          <label><input type="checkbox" name="interest" value="Ficção científica"> Ficção científica</label>
+          <label><input type="checkbox" name="interest" value="Mistério e investigação"> Mistério e investigação</label>
+          <label><input type="checkbox" name="interest" value="Terror e suspense"> Terror e suspense</label>
+          <label><input type="checkbox" name="interest" value="Drama e romance"> Drama e romance</label>
+          <label><input type="checkbox" name="interest" value="Esportes"> Esportes</label>
+          <label><input type="checkbox" name="interest" value="Slice of life"> Slice of life</label>
+        </div>
+        <div class="interest-actions"><button class="add-button" id="save-interests" type="button">Salvar meus gostos</button><span id="interest-status" role="status">Opcional — você pode explorar sem responder.</span></div>
+      </section>
+      <div class="explore-examples"><strong>EXEMPLOS PARA COMEÇAR</strong><div class="example-chips">
+        <button type="button" data-example="Batman" data-kind="HQ">Batman</button>
+        <button type="button" data-example="Akira" data-kind="Mangá">Akira</button>
+        <button type="button" data-example="One Piece" data-kind="Mangá">One Piece</button>
+        <button type="button" data-example="Sandman" data-kind="HQ">Sandman</button>
+        <button type="button" data-example="Frank Miller" data-kind="HQ" data-author="true">Frank Miller · autor</button>
+      </div></div>
       <div class="catalog-toolbar">
         <label class="search-box"><span>⌕</span><input id="catalog-query" type="search" placeholder="Digite o título ou nome do autor..."></label>
         <select id="catalog-type" aria-label="Tipo de obra"><option>Mangá</option><option>HQ</option></select>
@@ -84,7 +106,7 @@
       <div class="orders-hero"><div><div class="eyebrow">GUIAS DE LEITURA E MARATONA</div><h2>Entre na história<br><em>na ordem certa.</em></h2><p>Guias organizados por universo, era e saga. Marque cada etapa e continue de onde parou.</p></div><div class="orders-emblem">☷</div></div>
       <div class="order-toolbar">
         <label class="search-box"><span>⌕</span><input id="order-search" type="search" placeholder="Buscar guia, saga ou autor..."></label>
-        <select id="order-universe" aria-label="Universo"><option value="Todos">Todos os universos</option><option value="DC">DC</option></select>
+        <select id="order-universe" aria-label="Universo"><option value="Todos">Todos os universos</option><option value="DC">DC</option><option value="Mangá">Mangá</option></select>
       </div>
       <div class="order-layout">
         <aside class="order-guide-list" id="order-guide-list"></aside>
@@ -121,6 +143,6 @@
     </form>
   </dialog>
   <script src="orders-data.js"></script>
-  <script src="app.js?v=catalog-1"></script>
+  <script src="app.js?v=explore-2"></script>
 </body>
 </html>
