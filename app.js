@@ -195,7 +195,7 @@ async function loadFeaturedCatalog(){
     }catch{}
   }
   if(comicsResult.status==="fulfilled"){
-    comics=(comicsResult.value.docs||[]).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:type,year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"HQs e graphic novels"}));
+    comics=(comicsResult.value.docs||[]).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"HQs e graphic novels"}));
   }
   const curated=[
     ["Frieren e a Jornada para o Além","Kanehito Yamada","Mangá","Fantasia"],
@@ -243,11 +243,14 @@ async function loadFeaturedCatalog(){
     ["The Beginning After the End","TurtleMe","Novel","Fantasia"]
   ].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://books.google.com/books?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[2]==="Novel"?"Light novels e romances":"Mangás por gênero"}));
   const dynamic=[...groupVolumes(manga),...comics];
-  const curatedWithCovers=await ensureRealCovers(curated);
-  const list=[...dynamic,...curatedWithCovers];
-
+  const curatedWithCovers=await ensureRealCovers(curated.slice(0,12));
+  const coverById=new Map(curatedWithCovers.map(item=>[item.id,item.cover]));
+  const curatedResults=curated.map(item=>({...item,cover:coverById.get(item.id)||item.cover}));
+  const list=[...dynamic,...curatedResults];
   renderCatalogResults(list);
-  $("catalog-status").textContent=dynamic.length?"Sugestões atualizadas: "+manga.length+" mangás e "+comics.length+" HQs.":"Mostrando seleção inicial. A fonte externa está indisponível no momento; use a busca para tentar novamente.";
+  const novelCount=curated.filter(item=>item.type==="Novel").length;
+  const mangaCount=curated.filter(item=>item.type==="Mangá").length;
+  $("catalog-status").textContent="Catálogo ampliado: "+mangaCount+" mangás e "+novelCount+" light novels/romances na seleção. Capas aparecem quando a fonte disponibiliza imagem.";
 }
 async function ensureRealCovers(list){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
