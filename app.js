@@ -293,6 +293,21 @@ async function ensureRealCovers(list){
         if(image){item.cover=image;return item}
       }catch(error){console.warn("Jikan capa:",item.title,error)}
     }
+    // AniList: fonte complementar para mangás e light novels.
+    if(item.type==="Mangá"||item.type==="Novel"){
+      try{
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
+        let data;
+        try{
+          const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:"query ($search: String) { Media(search: $search, type: MANGA) { title { romaji english native } coverImage { extraLarge large } } }",variables:{search:item.title}}),signal:controller.signal});
+          if(!response.ok)throw new Error("AniList indisponível");
+          data=await response.json();
+        }finally{clearTimeout(timer)}
+        const match=(data.data?.Media?[data.data.Media]:[]).find(entry=>similar(entry.title?.english)||similar(entry.title?.romaji)||similar(entry.title?.native));
+        const image=match?.coverImage?.extraLarge||match?.coverImage?.large;
+        if(image){item.cover=image;return item}
+      }catch(error){console.warn("AniList capa:",item.title,error)}
+    }
     try{
       const data=await catalogFetch("https://openlibrary.org/search.json?title="+encodeURIComponent(item.title)+"&limit=8&fields=title,cover_i");
       const match=(data.docs||[]).find(entry=>similar(entry.title)&&entry.cover_i);
