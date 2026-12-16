@@ -55,7 +55,8 @@ function renderStats(){
   $("count-hq").textContent=items.filter(x=>x.type==="HQ").length;
   $("count-manga").textContent=items.filter(x=>x.type==="Mangá").length;
   $("count-anime").textContent=items.filter(x=>x.type==="Anime").length;
-  $("count-novel").textContent=items.filter(x=>x.type==="Novel").length;
+  $("count-novel").textContent=items.filter(x=>x.type==="Novel"||x.type==="Novel chinesa").length;
+  if($("count-chinese-novel"))$("count-chinese-novel").textContent=items.filter(x=>x.type==="Novel chinesa").length;
 }
 function getVisibleItems(){
   const query=$("search-input").value.trim().toLocaleLowerCase("pt-BR");
@@ -203,126 +204,29 @@ const featuredFallback=[
 ];
 async function loadFeaturedCatalog(){
   featuredLoaded=true;
-  renderCatalogResults(featuredFallback);
-  $("catalog-status").textContent="Seleção inicial pronta. Buscando capas e registros atualizados…";
-  const timeoutFetch=url=>Promise.race([
-    catalogFetch(url),
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error("Tempo esgotado")),6500))
-  ]);
-  const [mangaResult,comicsResult]=await Promise.allSettled([
-    timeoutFetch("https://api.jikan.moe/v4/top/manga?limit=12"),
-    timeoutFetch("https://openlibrary.org/search.json?subject=graphic+novels&limit=12&fields=key,title,author_name,first_publish_year,cover_i")
-  ]);
-  let manga=[],comics=[];
-  if(mangaResult.status==="fulfilled"){
-    manga=(mangaResult.value.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"Mangás populares"}));
-  }else{
-    try{
-      const fallback=await timeoutFetch("https://openlibrary.org/search.json?subject=manga&limit=12&fields=key,title,author_name,first_publish_year,cover_i");
-      manga=(fallback.docs||[]).map(b=>({id:"openlibrary-manga-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"Mangá",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"Mangás populares"}));
-    }catch{}
-  }
-  if(comicsResult.status==="fulfilled"){
-    comics=(comicsResult.value.docs||[]).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"HQs e graphic novels"}));
-  }
-  const curated=[
-    ["Frieren e a Jornada para o Além","Kanehito Yamada","Mangá","Fantasia"],
-    ["Dandadan","Yukinobu Tatsu","Mangá","Ação e comédia"],
-    ["Sakamoto Days","Yuto Suzuki","Mangá","Ação e comédia"],
-    ["Blue Lock","Muneyuki Kaneshiro","Mangá","Esportes"],
-    ["Spy x Family","Tatsuya Endo","Mangá","Comédia"],
-    ["Kaiju No. 8","Naoya Matsumoto","Mangá","Ação"],
-    ["Chainsaw Man","Tatsuki Fujimoto","Mangá","Ação"],
-    ["Jujutsu Kaisen","Gege Akutami","Mangá","Ação"],
-    ["Tokyo Ghoul","Sui Ishida","Mangá","Terror e fantasia"],
-    ["Monster","Naoki Urasawa","Mangá","Suspense"],
-    ["20th Century Boys","Naoki Urasawa","Mangá","Mistério"],
-    ["Pluto","Naoki Urasawa","Mangá","Ficção científica"],
-    ["The Promised Neverland","Kaiu Shirai","Mangá","Suspense"],
-    ["Haikyuu!!","Haruichi Furudate","Mangá","Esportes"],
-    ["Slam Dunk","Takehiko Inoue","Mangá","Esportes"],
-    ["Kaguya-sama: Love Is War","Aka Akasaka","Mangá","Romance e comédia"],
-    ["Horimiya","HERO e Daisuke Hagiwara","Mangá","Romance"],
-    ["Ao Haru Ride","Io Sakisaka","Mangá","Romance"],
-    ["A Sign of Affection","suu Morishita","Mangá","Romance"],
-    ["My Dress-Up Darling","Shinichi Fukuda","Mangá","Romance"],
-    ["Wotakoi: Love Is Hard for Otaku","Fujita","Mangá","Romance e comédia"],
-    ["The Fragrant Flower Blooms with Dignity","Saka Mikami","Mangá","Romance"],
-    ["Yona of the Dawn","Mizuho Kusanagi","Mangá","Fantasia e romance"],
-    ["Nana","Ai Yazawa","Mangá","Drama e romance"],
-    ["Skip and Loafer","Misaki Takamatsu","Mangá","Slice of life"],
-    ["The Apothecary Diaries","Natsu Hyuuga","Mangá","Mistério"],
-    ["Oshi no Ko","Aka Akasaka e Mengo Yokoyari","Mangá","Drama"],
-    ["Mob Psycho 100","ONE","Mangá","Ação e comédia"],
-    ["One-Punch Man","ONE e Yusuke Murata","Mangá","Ação e comédia"],
-    ["Dr. Stone","Riichiro Inagaki e Boichi","Mangá","Aventura e ciência"],
-    ["Made in Abyss","Akihito Tsukushi","Mangá","Aventura"],
-    ["Vagabond","Takehiko Inoue","Mangá","Drama histórico"],
-    ["Kingdom","Yasuhisa Hara","Mangá","Histórico e ação"],
-    ["Fumando Atrás do Supermercado com Você","Jinushi","Mangá","Slice of life e romance"],
-    ["Given","Natsuki Kizu","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Sasaki e Miyano","Shou Harusono","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Doukyusei (Classmates)","Asumiko Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Cherry Magic!","Yuu Toyota","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["My Love Mix-Up!","Wataru Hinekure e Aruko","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Twilight Out of Focus","Jyanome","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["I Cannot Reach You","Mika","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Go for It, Nakamura-kun!!","Syundei","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Our Dining Table","Mita Ori","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The Two Lions","Nagisa Furuya","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Seven Days","Venio Tachibana e Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The Stranger by the Shore","Kanna Kii","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Restart After Coming Back Home","Cocomi","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Blue Sky Complex","Kei Ichikawa","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The Night Beyond the Tricornered Window","Tomoko Yamashita","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["No. 6","Atsuko Asano e Hinoki Kino","Mangá","BL — Boys' Love e ficção científica","BL — Boys' Love"],
-    ["The Summer Hikaru Died","Mokumokuren","Mangá","BL — Boys' Love e terror","BL — Boys' Love"],
-    ["Ten Count","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Hitorijime My Hero","Memeco Arii","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Sekaiichi Hatsukoi","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Junjou Romantica","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Love Stage!!","Eiki Eiki e Taishi Zaou","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Yuri on Ice","Mitsurou Kubo","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Haru wo Daiteita","Youka Nitta","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Hana no Miyako de","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Escape Journey","Ogeretsu Tanaka","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Pink Heart Jam","Shikke","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Therapy Game","Meguru Hinohara","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The Yakuza’s Bias","Teki Yatsuda","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The (Pet) Detective Agency","Maki Masaki","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Fangs","Billy Balibally","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Coyote","Ranmaru Zariya","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["MADK","Ryo Suzuri","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The Pizza Delivery Man and the Gold Palace","U-pi","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Semantic Error","J. Soori","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Payback","Fujoking","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The Dangerous Convenience Store","945","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Love Tractor","Angrymonster","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The New Recruit","Zec","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["On or Off","A1","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Unintentional Love Story","PIBI","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Cherry Blossoms After Winter","Bamwoo","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["Re:Zero - Starting Life in Another World","Tappei Nagatsuki","Novel","Fantasia"],
-    ["Classroom of the Elite","Shogo Kinugasa","Novel","Drama e suspense"],
-    ["That Time I Got Reincarnated as a Slime","Fuse","Novel","Fantasia"],
-    ["Mushoku Tensei: Jobless Reincarnation","Rifujin na Magonote","Novel","Fantasia"],
-    ["86—Eighty-Six","Asato Asato","Novel","Ficção científica"],
-    ["The Rising of the Shield Hero","Aneko Yusagi","Novel","Fantasia"],
-    ["Spice and Wolf","Isuna Hasekura","Novel","Fantasia e romance"],
-    ["The Angel Next Door Spoils Me Rotten","Saekisan","Novel","Romance"],
-    ["Alya Sometimes Hides Her Feelings in Russian","SunSunSun","Novel","Romance e comédia"],
-    ["The Beginning After the End","TurtleMe","Novel","Fantasia"]
-  ].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://books.google.com/books?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Novel"?"Light novels e romances":"Mangás por gênero")}));
-  const dynamic=[...groupVolumes(manga),...comics];
-  const list=[...dynamic,...curated];
-  const novelCount=curated.filter(item=>item.type==="Novel").length;
-  const mangaCount=curated.filter(item=>item.type==="Mangá").length;
-  const blCount=curated.filter(item=>item.shelf==="BL — Boys' Love").length;
-  $("catalog-status").textContent="Catálogo carregado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL. Carregando capas em segundo plano…";
-  const enrichedList=await ensureRealCovers(list,()=>renderCatalogResults(list));
-  renderCatalogResults(enrichedList);
-  const coverCount=enrichedList.filter(item=>!!item.cover).length;
-  $("catalog-status").textContent="Catálogo ampliado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL. "+coverCount+" capas disponíveis.";
+  const curated=[["Frieren e a Jornada para o Além","Kanehito Yamada","Mangá","Fantasia"],["Dandadan","Yukinobu Tatsu","Mangá","Ação e comédia"],["Sakamoto Days","Yuto Suzuki","Mangá","Ação e comédia"],["Blue Lock","Muneyuki Kaneshiro","Mangá","Esportes"],["Spy x Family","Tatsuya Endo","Mangá","Comédia"],["Kaiju No. 8","Naoya Matsumoto","Mangá","Ação"],["Chainsaw Man","Tatsuki Fujimoto","Mangá","Ação"],["Jujutsu Kaisen","Gege Akutami","Mangá","Ação"],["Tokyo Ghoul","Sui Ishida","Mangá","Terror e fantasia"],["Monster","Naoki Urasawa","Mangá","Suspense"],["One Piece","Eiichiro Oda","Mangá","Aventura"],["Naruto","Masashi Kishimoto","Mangá","Aventura"],["Berserk","Kentaro Miura","Mangá","Fantasia sombria"],["Akira","Katsuhiro Otomo","Mangá","Ficção científica"],["Fumando Atrás do Supermercado com Você","Jinushi","Mangá","Slice of life e romance"],["Ten Count","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hitorijime My Hero","Memeco Arii","Mangá","BL — Boys' Love","BL — Boys' Love"],["Sekaiichi Hatsukoi","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],["Junjou Romantica","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],["Love Stage!!","Eiki Eiki e Taishi Zaou","Mangá","BL — Boys' Love","BL — Boys' Love"],["Yuri on Ice","Mitsurou Kubo","Mangá","BL — Boys' Love","BL — Boys' Love"],["Haru wo Daiteita","Youka Nitta","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hana no Miyako de","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Escape Journey","Ogeretsu Tanaka","Mangá","BL — Boys' Love","BL — Boys' Love"],["Pink Heart Jam","Shikke","Mangá","BL — Boys' Love","BL — Boys' Love"],["Therapy Game","Meguru Hinohara","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Yakuza’s Bias","Teki Yatsuda","Mangá","BL — Boys' Love","BL — Boys' Love"],["Fangs","Billy Balibally","Mangá","BL — Boys' Love","BL — Boys' Love"],["Coyote","Ranmaru Zariya","Mangá","BL — Boys' Love","BL — Boys' Love"],["Twittering Birds Never Fly","Kou Yoneda","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Cornered Mouse Dreams of Cheese","Setona Mizushiro","Mangá","BL — Boys' Love","BL — Boys' Love"],["Dakaichi","Hashigo Sakurabi","Mangá","BL — Boys' Love","BL — Boys' Love"],["Ameiro Paradox","Isaku Natsume","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hidamari ga Kikoeru","Yuki Fumino","Mangá","BL — Boys' Love","BL — Boys' Love"],["Megumi and Tsugumi","Manno","Mangá","BL — Boys' Love","BL — Boys' Love"],["Kieta Hatsukoi","Wataru Hinekure","Mangá","BL — Boys' Love","BL — Boys' Love"],["The End of the World, With You","Maki Marukido","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Other World's Books Depend on the Bean Counter","Kazuki Irodori","Mangá","BL — Boys' Love","BL — Boys' Love"],["Kiss Me, Liar","ZIG","Mangá","BL — Boys' Love","BL — Boys' Love"],["Our Not-So-Lonely Planet Travel Guide","Mone Sorai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Dorohedoro","Q Hayashida","Mangá","Mangá para descobrir"],["Golden Kamuy","Satoru Noda","Mangá","Mangá para descobrir"],["Real","Takehiko Inoue","Mangá","Mangá para descobrir"],["The Climber","Shinichi Sakamoto","Mangá","Mangá para descobrir"],["Land of the Lustrous","Haruko Ichikawa","Mangá","Mangá para descobrir"],["Witch Hat Atelier","Kamome Shirahama","Mangá","Mangá para descobrir"],["Delicious in Dungeon","Ryoko Kui","Mangá","Mangá para descobrir"],["The Ancient Magus' Bride","Kore Yamazaki","Mangá","Mangá para descobrir"],["Blue Period","Tsubasa Yamaguchi","Mangá","Mangá para descobrir"],["Fire Punch","Tatsuki Fujimoto","Mangá","Mangá para descobrir"],["Ajin: Demi-Human","Gamon Sakurai","Mangá","Mangá para descobrir"],["The Girl from the Other Side","Nagabe","Mangá","Mangá para descobrir"],["Yotsuba&!","Kiyohiko Azuma","Mangá","Mangá para descobrir"],["Barakamon","Satsuki Yoshino","Mangá","Mangá para descobrir"],["The Case Study of Vanitas","Jun Mochizuki","Mangá","Mangá para descobrir"],["Black Clover","Yuki Tabata","Mangá","Mangá para descobrir"],["World Trigger","Daisuke Ashihara","Mangá","Mangá para descobrir"],["Eyeshield 21","Riichiro Inagaki","Mangá","Mangá para descobrir"],["Initial D","Shuichi Shigeno","Mangá","Mangá para descobrir"],["Magi: The Labyrinth of Magic","Shinobu Ohtaka","Mangá","Mangá para descobrir"],["Frieren: Beyond Journey's End","Madhouse","Anime","Anime para descobrir"],["Fullmetal Alchemist: Brotherhood","Bones","Anime","Anime para descobrir"],["Hunter x Hunter (2011)","Madhouse","Anime","Anime para descobrir"],["Mob Psycho 100","Bones","Anime","Anime para descobrir"],["Steins;Gate","White Fox","Anime","Anime para descobrir"],["Vinland Saga","Wit Studio / MAPPA","Anime","Anime para descobrir"],["Cowboy Bebop","Sunrise","Anime","Anime para descobrir"],["Monster","Madhouse","Anime","Anime para descobrir"],["Haikyuu!!","Production I.G","Anime","Anime para descobrir"],["Attack on Titan","Wit Studio / MAPPA","Anime","Anime para descobrir"],["Violet Evergarden","Kyoto Animation","Anime","Anime para descobrir"],["A Place Further than the Universe","Madhouse","Anime","Anime para descobrir"],["The Apothecary Diaries","TOHO animation","Anime","Anime para descobrir"],["Bocchi the Rock!","CloverWorks","Anime","Anime para descobrir"],["Odd Taxi","OLM","Anime","Anime para descobrir"],["Made in Abyss","Kinema Citrus","Anime","Anime para descobrir"],["Psycho-Pass","Production I.G","Anime","Anime para descobrir"],["Samurai Champloo","Manglobe","Anime","Anime para descobrir"],["Mushishi","Artland","Anime","Anime para descobrir"],["Kaguya-sama: Love Is War","A-1 Pictures","Anime","Anime para descobrir"],["Mo Dao Zu Shi (Grandmaster of Demonic Cultivation)","Mo Xiang Tong Xiu","Novel chinesa","Xianxia, fantasia e mistério","Novels chinesas"]].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:entry[2]==="Anime"?"https://myanimelist.net/search/all?q="+encodeURIComponent(entry[0]):"https://www.google.com/search?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Anime"?"Animes para descobrir":entry[2]==="Mangá"?"Mangás para descobrir":entry[2]==="Novel chinesa"?"Novels chinesas":"HQs e graphic novels")}));
+  const list=[...featuredFallback.filter(x=>x.type==="HQ"),...curated];
+  const mangaCount=curated.filter(x=>x.type==="Mangá"&&x.shelf!=="BL — Boys' Love").length;
+  const animeCount=curated.filter(x=>x.type==="Anime").length;
+  const blCount=curated.filter(x=>x.shelf==="BL — Boys' Love").length;
+  const chineseCount=curated.filter(x=>x.type==="Novel chinesa").length;
+  await loadCatalogCoverCache(list);
+  renderCatalogResults(list);
+  $("catalog-status").textContent="Pronto para explorar: "+mangaCount+" mangás, "+animeCount+" animes, "+blCount+" BLs e "+chineseCount+" novel chinesa. Atualizando capas em segundo plano…";
+  ensureRealCovers(list,()=>renderCatalogResults(list)).then(enriched=>{
+    if(activeView!=="discover")return;
+    renderCatalogResults(enriched);
+    $("catalog-status").textContent="Catálogo pronto: "+mangaCount+" mangás, "+animeCount+" animes, "+blCount+" BLs e "+chineseCount+" novel chinesa. "+enriched.filter(x=>x.cover).length+" capas encontradas.";
+  });
+}
+async function loadCatalogCoverCache(list){
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  let cache={};try{cache=JSON.parse(localStorage.getItem("ordemverso-cover-cache")||"{}")}catch{}
+  list.forEach(item=>{if(!item.cover&&cache[normalize(item.title)])item.cover=cache[normalize(item.title)]});
+  try{const keys=list.map(item=>normalize(item.title)).filter(Boolean);if(keys.length){const data=await catalogCacheRequest({action:"get",keys});(data.covers||[]).forEach(row=>{cache[row.title_key]=row.cover_url})}}catch(error){console.warn("Cache Supabase:",error)}
+  list.forEach(item=>{if(!item.cover&&cache[normalize(item.title)])item.cover=cache[normalize(item.title)]});
+  try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(cache))}catch{}
+  return list;
 }
 async function ensureRealCovers(list,onUpdate){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
@@ -355,41 +259,37 @@ async function ensureRealCovers(list,onUpdate){
     if(item.cover)return item;
     const target=normalize(item.title),author=item.author?.split(",")[0]||"";
     const similar=title=>{const t=normalize(title);return t===target||(t.length>4&&(t.includes(target)||target.includes(t)))};
-    try{
-      const q="intitle:"+item.title+(author?" inauthor:"+author:"");
-      const data=await catalogFetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q)+"&maxResults=8&printType=books");
-      const match=(data.items||[]).map(entry=>{const info=entry.volumeInfo||{};return {ok:similar(info.title),image:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||""}}).find(x=>x.ok&&x.image);
-      if(match){item.cover=match.image.replace(/^http:/,"https:");return item}
-    }catch(error){console.warn("Google Books capa:",item.title,error)}
-    if(item.type==="Mangá"||item.type==="Anime"){
-      try{
+    const tasks=[];
+    if(["Mangá","Anime","Novel chinesa","Novel"].includes(item.type)){
+      tasks.push((async()=>{
+        const mediaType=item.type==="Anime"?"ANIME":"MANGA";
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
+        try{
+          const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:"query ($search: String, $type: MediaType) { Media(search: $search, type: $type) { title { romaji english native } coverImage { extraLarge large } } }",variables:{search:item.title,type:mediaType}}),signal:controller.signal});
+          if(!response.ok)throw new Error("AniList unavailable");
+          const entry=(await response.json()).data?.Media;
+          if(entry&&[entry.title?.english,entry.title?.romaji,entry.title?.native].some(similar))return entry.coverImage?.extraLarge||entry.coverImage?.large||"";
+          return "";
+        }finally{clearTimeout(timer)}
+      })());
+    }
+    if(["Mangá","Anime","BL"].includes(item.type)){
+      tasks.push((async()=>{
         const endpoint=item.type==="Anime"?"anime":"manga";
         const data=await catalogFetch("https://api.jikan.moe/v4/"+endpoint+"?q="+encodeURIComponent(item.title)+"&limit=8");
-        const match=(data.data||[]).find(entry=>similar(entry.title)||similar(entry.title_english)||similar(entry.title_japanese));
-        const image=match?.images?.jpg?.large_image_url||match?.images?.jpg?.image_url;
-        if(image){item.cover=image;return item}
-      }catch(error){console.warn("Jikan capa:",item.title,error)}
+        const entry=(data.data||[]).find(x=>[x.title,x.title_english,x.title_japanese].some(similar));
+        return entry?.images?.jpg?.large_image_url||entry?.images?.jpg?.image_url||"";
+      })());
     }
-    // AniList: fonte complementar para mangás e light novels.
-    if(item.type==="Mangá"||item.type==="Novel"||item.type==="Anime"){
-      try{
-        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
-        let data;
-        try{
-          const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:"query ($search: String, $type: MediaType) { Media(search: $search, type: $type) { title { romaji english native } coverImage { extraLarge large } } }",variables:{search:item.title,type:item.type==="Anime"?"ANIME":"MANGA"}}),signal:controller.signal});
-          if(!response.ok)throw new Error("AniList indisponível");
-          data=await response.json();
-        }finally{clearTimeout(timer)}
-        const match=(data.data?.Media?[data.data.Media]:[]).find(entry=>similar(entry.title?.english)||similar(entry.title?.romaji)||similar(entry.title?.native));
-        const image=match?.coverImage?.extraLarge||match?.coverImage?.large;
-        if(image){item.cover=image;return item}
-      }catch(error){console.warn("AniList capa:",item.title,error)}
+    if(["Novel","Novel chinesa","Mangá","BL"].includes(item.type)){
+      tasks.push((async()=>{
+        const data=await catalogFetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent("intitle:"+item.title+(author?" inauthor:"+author:""))+"&maxResults=8&printType=books");
+        const entry=(data.items||[]).map(x=>x.volumeInfo||{}).find(info=>similar(info.title)&&(info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail));
+        return (entry?.imageLinks?.thumbnail||entry?.imageLinks?.smallThumbnail||"").replace(/^http:/,"https:");
+      })());
     }
-    try{
-      const data=await catalogFetch("https://openlibrary.org/search.json?title="+encodeURIComponent(item.title)+"&limit=8&fields=title,cover_i");
-      const match=(data.docs||[]).find(entry=>similar(entry.title)&&entry.cover_i);
-      if(match){item.cover="https://covers.openlibrary.org/b/id/"+match.cover_i+"-L.jpg";return item}
-    }catch(error){console.warn("Open Library capa:",item.title,error)}
+    const image=await Promise.any(tasks.map(task=>task.then(url=>url||Promise.reject(new Error("No cover match")))));
+    if(image)item.cover=image;
     return item;
   }
   async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item);if(item.cover){const key=normalize(item.title);coverCache[key]=item.cover;try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{};catalogCacheRequest({action:"put",items:[{title:item.title,cover_url:item.cover,source:item.id?.startsWith("jikan-")?"jikan":item.id?.startsWith("google-")?"google-books":"catalog"}]}).catch(error=>console.warn("Cache remoto de capas:",error))}onUpdate?.()}}
@@ -480,20 +380,31 @@ async function catalogFetch(url){
 let catalogSearchSequence=0;
 async function searchCatalog(){
   const query=$("catalog-query").value.trim();
-  if(!query){$("catalog-status").textContent="Digite um título ou nome de autor.";return}
   const sequence=++catalogSearchSequence,type=$("catalog-type").value,byAuthor=$("catalog-by-author").checked;
+  if(!query){
+    const found=catalogItems.filter(item=>type==="BL"?item.shelf==="BL — Boys' Love":type==="Novel chinesa"?item.type==="Novel chinesa":type==="Novel"?item.type==="Novel":item.type===type);
+    await loadCatalogCoverCache(found);
+    renderCatalogResults(found);
+    const label=type==="BL"?"BLs":type==="Novel chinesa"?"novels chinesas":type==="Anime"?"animes":type==="HQ"?"HQs":type==="Mangá"?"mangás":"light novels e romances";
+    $("catalog-status").textContent=found.length+" "+label+" disponíveis. Escolha uma obra para ver mais.";
+    return;
+  }
   $("catalog-search").disabled=true;$("catalog-status").textContent="Buscando: "+query+"…";
   $("catalog-results").innerHTML='<div class="catalog-loading">Procurando títulos e capas…</div>';
   try{
     let results=[];
-    if(type==="Novel"){
+    if(type==="Novel"||type==="Novel chinesa"){
       const googleUrl="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent((byAuthor?"inauthor:":"intitle:")+query)+"&maxResults=20&printType=books";
       const data=await catalogFetch(googleUrl);
       if(sequence!==catalogSearchSequence)return;
       results=(data.items||[]).map(entry=>{
         const info=entry.volumeInfo||{};
-        return {id:"google-"+entry.id,title:info.title||"",author:(info.authors||[]).join(", "),type:"Novel",year:info.publishedDate?.slice(0,4)||"",cover:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||"",url:info.infoLink||"https://books.google.com/books?q="+encodeURIComponent(query),description:info.description||""};
+        return {id:"google-"+entry.id,title:info.title||"",author:(info.authors||[]).join(", "),type:type==="Novel chinesa"?"Novel chinesa":"Novel",year:info.publishedDate?.slice(0,4)||"",cover:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||"",url:info.infoLink||"https://books.google.com/books?q="+encodeURIComponent(query),description:info.description||""};
       }).filter(item=>item.title);
+    }else if(type==="Anime"){
+      const data=await catalogFetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=20&order_by=popularity&sort=asc");
+      if(sequence!==catalogSearchSequence)return;
+      results=(data.data||[]).map(m=>({id:"jikan-anime-"+m.mal_id,title:m.title,author:(m.studios||[]).map(a=>a.name).join(", "),type:"Anime",year:m.year||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"Animes"})).filter(x=>x.title);
     }else if(type==="BL"){
       const normalizedQuery=query.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
       const matchesQuery=title=>{const normalized=String(title||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return normalized.includes(normalizedQuery)||normalizedQuery.split(" ").some(word=>word.length>2&&normalized.includes(word))};
@@ -527,7 +438,7 @@ async function searchCatalog(){
       }
     }else{
       const field=byAuthor?"author":"title";
-      const subject=type==="Novel"?"fiction":"comics";
+      const subject="comics";
       const url="https://openlibrary.org/search.json?"+field+"="+encodeURIComponent(query)+"&subject="+subject+"&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject";
       const data=await catalogFetch(url);if(sequence!==catalogSearchSequence)return;
       results=(data.docs||[]).filter(b=>b.title).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library."}));
@@ -536,7 +447,9 @@ async function searchCatalog(){
     if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
     if(sequence!==catalogSearchSequence)return;
     const withCovers=results.filter(x=>!!x.cover);
-    renderCatalogResults(results.map(x=>({...x,shelf:x.shelf|| (type==="BL"?"BL — Boys' Love":"")})));
+    await loadCatalogCoverCache(results);
+    if(sequence!==catalogSearchSequence)return;
+    renderCatalogResults(results.map(x=>({...x,shelf:x.shelf|| (type==="BL"?"BL — Boys' Love":type==="Anime"?"Animes":type==="Novel chinesa"?"Novels chinesas":"")})));
     if(withCovers.length)cacheCatalogCovers(withCovers);
     $("catalog-status").textContent=results.length+" título(s) encontrado(s). Verificando capas ausentes…";
     const missing=results.filter(x=>!x.cover);
@@ -545,7 +458,7 @@ async function searchCatalog(){
     const enrichedWithCovers=enriched.filter(x=>!!x.cover);
     const enrichedIds=new Set(enrichedWithCovers.map(x=>x.id));
     const finalResults=[...withCovers,...enrichedWithCovers,...results.filter(x=>!x.cover&&!enrichedIds.has(x.id))];
-    renderCatalogResults(finalResults.map(x=>({...x,shelf:type==="BL"?"BL — Boys' Love":""})));
+    renderCatalogResults(finalResults.map(x=>({...x,shelf:x.shelf||(type==="BL"?"BL — Boys' Love":type==="Anime"?"Animes":type==="Novel chinesa"?"Novels chinesas":"")})));
     $("catalog-status").textContent=finalResults.length+" título(s) encontrado(s); "+(finalResults.filter(x=>x.cover).length)+" com capa disponível.";
     if(!finalResults.length)$("catalog-status").textContent="Nenhum título encontrado. Tente outro termo ou confira a grafia.";
   }catch(error){
@@ -555,6 +468,7 @@ async function searchCatalog(){
   }finally{if(sequence===catalogSearchSequence)$("catalog-search").disabled=false}
 }
 $("catalog-search").addEventListener("click",searchCatalog);
+$("catalog-type").addEventListener("change",()=>{$("catalog-query").value="";$("catalog-status").textContent="Categoria selecionada. Toque em Explorar para ver as obras."});
 $("catalog-query").addEventListener("keydown",e=>{if(e.key==="Enter")searchCatalog()});
 $("catalog-results").addEventListener("click",e=>{
   const button=e.target.closest("[data-catalog-add]");if(!button)return;
