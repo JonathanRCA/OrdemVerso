@@ -25,16 +25,7 @@ async function ensureSupabase(){
 let currentUser = null;
 let cloudReady = false;
 let cloudSaving = Promise.resolve();
-const starterItems = [
-  {id:"seed-1",title:"Batman: Ano Um",type:"HQ",universe:"DC",author:"Frank Miller e David Mazzucchelli",status:"Quero começar",progress:0,total:4,description:"Uma releitura das origens do Batman.",link:"https://www.dc.com/characters/batman",favorite:true,created:1},
-  {id:"seed-2",title:"Lanterna Verde: Renascimento",type:"HQ",universe:"DC",author:"Geoff Johns",status:"Em andamento",progress:2,total:6,description:"O retorno de Hal Jordan ao universo dos Lanternas.",link:"https://www.dc.com/characters/green-lantern",favorite:false,created:2},
-  {id:"seed-3",title:"One Piece",type:"Mangá",universe:"One Piece",author:"Eiichiro Oda",status:"Em andamento",progress:35,total:0,description:"A jornada de Luffy e sua tripulação em busca do lendário tesouro.",link:"https://www.viz.com/one-piece",favorite:true,created:3},
-  {id:"seed-4",title:"Jujutsu Kaisen",type:"Mangá",universe:"Jujutsu Kaisen",author:"Gege Akutami",status:"Quero começar",progress:0,total:0,description:"Feiticeiros enfrentam maldições perigosas.",link:"https://www.viz.com/jujutsu-kaisen",favorite:false,created:4},
-  {id:"seed-5",title:"Frieren e a Jornada para o Além",type:"Anime",universe:"Frieren",author:"Madhouse",status:"Concluído",progress:28,total:28,description:"Uma elfa reflete sobre o tempo e os laços deixados por uma aventura.",link:"https://frieren-anime.jp/",favorite:true,created:5},
-  {id:"seed-6",title:"Mob Psycho 100",type:"Anime",universe:"Mob Psycho",author:"Bones",status:"Concluído",progress:37,total:37,description:"Um jovem paranormal aprende a lidar com suas emoções.",link:"https://mobpsycho100.com/",favorite:false,created:6},
-  {id:"seed-7",title:"Superman: As Quatro Estações",type:"HQ",universe:"DC",author:"Jeph Loeb e Tim Sale",status:"Pausado",progress:1,total:4,description:"Uma história sensível sobre o início da jornada do Superman.",link:"https://www.dc.com/characters/superman",favorite:false,created:7},
-  {id:"seed-8",title:"Chainsaw Man",type:"Mangá",universe:"Chainsaw Man",author:"Tatsuki Fujimoto",status:"Quero começar",progress:0,total:0,description:"Um jovem caçador de demônios ganha uma nova vida inesperada.",link:"https://www.viz.com/chainsaw-man",favorite:false,created:8}
-];
+const starterItems = [];
 let items = loadItems();
 let activeView = "library";
 let quickStatus = "Todos";
@@ -43,13 +34,13 @@ let orderChecks = loadOrderChecks();
 function loadOrderChecks(){try{return JSON.parse(localStorage.getItem("ordemverso-order-checks")||"{}")}catch{return {}}}
 function saveOrderChecks(){localStorage.setItem("ordemverso-order-checks",JSON.stringify(orderChecks))}
 const $ = (id) => document.getElementById(id);
-function loadItems(){try{const saved=localStorage.getItem(STORAGE_KEY);return saved?JSON.parse(saved):starterItems.slice()}catch{return starterItems.slice()}}
+function loadItems(){try{const saved=localStorage.getItem(STORAGE_KEY);const parsed=saved?JSON.parse(saved):[];return parsed.filter(item=>!String(item.id).startsWith("seed-"))}catch{return []}}
 function save(){
   localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
   render();
   if(currentUser&&cloudReady&&supabase){
     cloudSaving=cloudSaving.then(async()=>{
-      const rows=items.map(item=>({user_id:currentUser.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,created:item.created||Date.now()}));
+      const rows=items.map(item=>({user_id:currentUser.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,cover_url:item.cover_url||"",created:item.created||Date.now()}));
       if(rows.length){const {error}=await supabase.from("library_items").upsert(rows,{onConflict:"user_id,client_id"});if(error)console.error("Cloud save:",error)}
     }).catch(error=>console.error("Cloud save:",error));
   }
@@ -83,19 +74,23 @@ function renderCards(){
     const percent=progressPercent(item),kind=item.type==="HQ"?"cover-hq":item.type==="Mangá"?"cover-manga":"cover-anime";
     const statusClass=item.status==="Concluído"?"done":item.status==="Em andamento"?"progress":"";
     const progressText=item.total>0?item.progress+" / "+item.total:(item.status==="Concluído"?"Finalizado":item.progress+" registrados");
-    return `<article class="title-card"><div class="cover ${kind}"><span class="cover-tag">${escapeHTML(item.type.toUpperCase())}</span><div class="cover-word">${escapeHTML(item.title)}</div></div><div class="card-content"><div class="card-top"><h3 class="card-title">${escapeHTML(item.title)}</h3><button class="favorite-btn ${item.favorite?"active":""}" data-favorite="${item.id}" title="Favoritar">${item.favorite?"♥":"♡"}</button></div><div class="card-meta">${escapeHTML(item.universe||"Sem universo")} · ${escapeHTML(item.author||"Autor não informado")}</div><div class="status-line"><span class="status-pill ${statusClass}">${escapeHTML(item.status)}</span><span>${progressText}</span></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div><div class="card-actions"><button data-edit="${item.id}">Editar</button><button data-next="${item.id}">Atualizar progresso</button>${item.link?'<button data-link="'+escapeHTML(item.id)+'">Link oficial ↗</button>':""}</div></div></article>`;
+    return `<article class="title-card"><div class="cover ${kind}">${item.cover_url?`<img src="${escapeHTML(item.cover_url)}" alt="Capa de ${escapeHTML(item.title)}" loading="lazy" referrerpolicy="no-referrer">`:`<div class="cover-word">${escapeHTML(item.title)}</div>`}<span class="cover-tag">${escapeHTML(item.type.toUpperCase())}</span></div><div class="card-content"><div class="card-top"><h3 class="card-title">${escapeHTML(item.title)}</h3><button class="favorite-btn ${item.favorite?"active":""}" data-favorite="${item.id}" title="Favoritar">${item.favorite?"♥":"♡"}</button></div><div class="card-meta">${escapeHTML(item.universe||"Sem universo")} · ${escapeHTML(item.author||"Autor não informado")}</div><div class="status-line"><span class="status-pill ${statusClass}">${escapeHTML(item.status)}</span><span>${progressText}</span></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div><div class="card-actions"><button data-edit="${item.id}">Editar</button><button data-next="${item.id}">Atualizar progresso</button>${item.link?'<button data-link="'+escapeHTML(item.id)+'">Link oficial ↗</button>':""}</div></div></article>`;
   }).join("");
   $("empty-state").hidden=list.length!==0;
 }
 function render(){
   renderStats();
   const isOrders=activeView==="orders";
-  $("library-section").hidden=isOrders;
+  const isCatalog=activeView==="discover";
+  $("library-section").hidden=isOrders||isCatalog;
+  $("catalog-section").hidden=!isCatalog;
   $("orders-section").hidden=!isOrders;
-  document.querySelector(".welcome").hidden=isOrders;
-  document.querySelector(".stats-grid").hidden=isOrders;
-  if(isOrders){renderOrderGuides();renderOrderDetail();}else renderCards();
-  const names={library:"Minha biblioteca",discover:"Explorar",orders:"Ordens de leitura",favorites:"Favoritos"};
+  document.querySelector(".welcome").hidden=isOrders||isCatalog;
+  document.querySelector(".stats-grid").hidden=isOrders||isCatalog;
+  if(isOrders){renderOrderGuides();renderOrderDetail();}
+  else if(isCatalog){renderCatalogMessage();}
+  else renderCards();
+  const names={library:"Minha biblioteca",discover:"Explorar catálogo",orders:"Ordens de leitura",favorites:"Favoritos"};
   $("breadcrumb-current").textContent=names[activeView]||"Minha biblioteca";
   $("section-title").textContent=activeView==="discover"?"Para descobrir":activeView==="favorites"?"Meus favoritos":activeView==="orders"?"Ordens de leitura":"Minha biblioteca";
   $("section-subtitle").textContent=activeView==="discover"?"Títulos que estão esperando por você.":activeView==="favorites"?"Suas histórias favoritas reunidas.":"Tudo o que você acompanha, em um só lugar.";
@@ -114,9 +109,9 @@ $("open-add").addEventListener("click",()=>openDialog());$("empty-add").addEvent
 $("close-dialog").addEventListener("click",()=>$("title-dialog").close());$("cancel-dialog").addEventListener("click",()=>$("title-dialog").close());
 $("title-form").addEventListener("submit",e=>{
   e.preventDefault();const id=$("edit-id").value;
-  const item={id:id||"item-"+Date.now(),title:$("field-title").value.trim(),type:$("field-type").value,status:$("field-status").value,universe:$("field-universe").value.trim(),author:$("field-author").value.trim(),progress:Math.max(0,Number($("field-progress").value)||0),total:Math.max(0,Number($("field-total").value)||0),link:$("field-link").value.trim(),description:$("field-description").value.trim(),favorite:false,created:Date.now()};
+  const item={id:id||"item-"+Date.now(),title:$("field-title").value.trim(),type:$("field-type").value,status:$("field-status").value,universe:$("field-universe").value.trim(),author:$("field-author").value.trim(),progress:Math.max(0,Number($("field-progress").value)||0),total:Math.max(0,Number($("field-total").value)||0),link:$("field-link").value.trim(),description:$("field-description").value.trim(),cover_url:"",favorite:false,created:Date.now()};
   if(item.total>0)item.progress=Math.min(item.progress,item.total);
-  const old=items.find(x=>x.id===id);if(old)item.favorite=old.favorite;
+  const old=items.find(x=>x.id===id);if(old){item.favorite=old.favorite;item.cover_url=old.cover_url||"";}
   if(id)items=items.map(x=>x.id===id?item:x);else items.unshift(item);
   save();$("title-dialog").close();
 });
@@ -151,6 +146,74 @@ $("order-detail").addEventListener("change",e=>{const check=e.target.closest("[d
 $("order-search").addEventListener("input",renderOrderGuides);$("order-universe").addEventListener("change",renderOrderGuides);
 
 
+
+let catalogItems=[];
+function renderCatalogMessage(){
+  if(!$("catalog-results").dataset.rendered){
+    $("catalog-results").innerHTML='<div class="catalog-empty">Pesquise por título ou autor para encontrar obras e capas.</div>';
+    $("catalog-results").dataset.rendered="1";
+  }
+}
+function renderCatalogResults(list){
+  catalogItems=list;
+  $("catalog-results").innerHTML=list.length?list.map((x,i)=>`<article class="catalog-card">
+    <div class="catalog-cover">${x.cover?'<img src="'+escapeHTML(x.cover)+'" alt="Capa de '+escapeHTML(x.title)+'" loading="lazy" referrerpolicy="no-referrer">':'<span>CAPA<br>INDISPONÍVEL</span>'}</div>
+    <div class="catalog-card-body"><span class="catalog-type">${escapeHTML(x.type)} · ${escapeHTML(x.year||"Ano não informado")}</span>
+    <h3>${escapeHTML(x.title)}</h3><p>${escapeHTML(x.author||"Autor não informado")}</p>
+    <button class="add-button" data-catalog-add="${i}">＋ Adicionar à biblioteca</button>
+    ${x.url?'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`).join(""):'<div class="catalog-empty">Nenhum resultado encontrado. Tente outro nome ou autor.</div>';
+}
+async function catalogFetch(url){
+  const response=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!response.ok) throw new Error("A fonte de catálogo respondeu com erro ("+response.status+").");
+  return response.json();
+}
+async function searchCatalog(){
+  const query=$("catalog-query").value.trim();
+  if(!query){$("catalog-status").textContent="Digite um título ou nome de autor.";return}
+  const type=$("catalog-type").value,byAuthor=$("catalog-by-author").checked;
+  $("catalog-search").disabled=true;$("catalog-status").textContent="Pesquisando nos catálogos...";$("catalog-results").innerHTML="";
+  try{
+    let results=[];
+    if(type==="Mangá"){
+      if(byAuthor){
+        const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=5");
+        const matches=(people.data||[]).slice(0,3);
+        const batches=await Promise.all(matches.map(person=>catalogFetch("https://api.jikan.moe/v4/people/"+person.mal_id+"/manga").catch(()=>({data:[]}))));
+        batches.forEach((batch,index)=>(batch.data||[]).forEach(entry=>{
+          const m=entry.manga||entry;
+          if(m.mal_id)results.push({id:"jikan-"+m.mal_id,title:m.title||"Sem título",author:matches[index].name,type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""});
+        }));
+      }else{
+        const data=await catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
+        results=(data.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""}));
+      }
+    }else{
+      const field=byAuthor?"author":"title";
+      const url="https://openlibrary.org/search.json?"+field+"="+encodeURIComponent(query)+"&subject=comics&limit=30&fields=key,title,author_name,first_publish_year,cover_i,subject";
+      const data=await catalogFetch(url);
+      results=(data.docs||[]).filter(book=>book.title).map(book=>({id:"openlibrary-"+book.key,title:book.title,author:(book.author_name||[]).join(", "),type:"HQ",year:book.first_publish_year||"",cover:book.cover_i?"https://covers.openlibrary.org/b/id/"+book.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+book.key,description:"Registro bibliográfico do Open Library."}));
+    }
+    const seen=new Set();results=results.filter(x=>{const k=x.id||x.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,40);
+    renderCatalogResults(results);
+    $("catalog-status").textContent=results.length+" resultado(s). Os registros e capas são fornecidos pelas fontes externas.";
+  }catch(error){
+    $("catalog-status").textContent="Não foi possível consultar o catálogo agora. "+error.message;
+    $("catalog-results").innerHTML='<div class="catalog-empty">Tente novamente em instantes.</div>';
+  }finally{$("catalog-search").disabled=false}
+}
+$("catalog-search").addEventListener("click",searchCatalog);
+$("catalog-query").addEventListener("keydown",e=>{if(e.key==="Enter")searchCatalog()});
+$("catalog-results").addEventListener("click",e=>{
+  const button=e.target.closest("[data-catalog-add]");if(!button)return;
+  const found=catalogItems[Number(button.dataset.catalogAdd)];if(!found)return;
+  if(items.some(item=>item.title.toLowerCase()===found.title.toLowerCase()&&item.type===found.type)){
+    $("catalog-status").textContent="Esse título já está na sua biblioteca.";return;
+  }
+  items.unshift({id:"catalog-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title:found.title,type:found.type,universe:"",author:found.author,status:"Quero começar",progress:0,total:0,description:found.description||"",link:found.url||"",cover_url:found.cover||"",favorite:false,created:Date.now()});
+  save();$("catalog-status").textContent="Adicionado à sua biblioteca.";
+});
+
 async function syncSignedInUser(user){
   currentUser=user;cloudReady=false;
   $("auth-label").textContent=user?user.email:"Entrar / Criar conta";
@@ -161,14 +224,16 @@ async function syncSignedInUser(user){
     supabase.from("guide_progress").select("*").eq("user_id",user.id)
   ]);
   if(itemError||checkError){$("auth-message").textContent="Não foi possível carregar seus dados. Tente novamente.";console.error(itemError||checkError);return}
-  if(remoteItems.length){
-    items=remoteItems.map(row=>({id:row.client_id||row.id,title:row.title,type:row.type,universe:row.universe,author:row.author,status:row.status,progress:row.progress,total:row.total,description:row.description,link:row.link,favorite:row.favorite,created:Number(row.created)}));
+  await supabase.from("library_items").delete().eq("user_id",user.id).like("client_id","seed-%");
+  const cleanRemoteItems=remoteItems.filter(row=>!String(row.client_id||"").startsWith("seed-"));
+  if(cleanRemoteItems.length){
+    items=cleanRemoteItems.map(row=>({id:row.client_id||row.id,title:row.title,type:row.type,universe:row.universe,author:row.author,status:row.status,progress:row.progress,total:row.total,description:row.description,link:row.link,favorite:row.favorite,cover_url:row.cover_url||"",created:Number(row.created)}));
   }else{
     const local=localStorage.getItem(STORAGE_KEY);
     if(local){
-      try{items=JSON.parse(local)}catch{items=[]}
+      try{items=JSON.parse(local).filter(item=>!String(item.id).startsWith("seed-"))}catch{items=[]}
       if(items.length){
-        const rows=items.map(item=>({user_id:user.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,created:item.created||Date.now()}));
+        const rows=items.map(item=>({user_id:user.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,cover_url:item.cover_url||"",created:item.created||Date.now()}));
         const {error}=await supabase.from("library_items").upsert(rows,{onConflict:"user_id,client_id"});
         if(error)console.error("Import local library:",error);
       }
@@ -196,7 +261,7 @@ $("auth-open").addEventListener("click",()=>{$("auth-message").textContent=curre
 $("auth-close").addEventListener("click",()=>$("auth-dialog").close());
 $("auth-signup").addEventListener("click",()=>authAction("signup"));
 $("auth-form").addEventListener("submit",e=>{e.preventDefault();authAction("login")});
-$("auth-logout").addEventListener("click",async()=>{if(supabase)await supabase.auth.signOut();currentUser=null;cloudReady=false;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem("ordemverso-order-checks");$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=starterItems.slice();orderChecks={};render()});
+$("auth-logout").addEventListener("click",async()=>{if(supabase)await supabase.auth.signOut();currentUser=null;cloudReady=false;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem("ordemverso-order-checks");$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=[];orderChecks={};render()});
 // O SDK do Supabase é carregado em segundo plano para nunca bloquear a navegação.
 ensureSupabase().then(()=>{
   supabase.auth.getSession().then(({data})=>{if(data.session)syncSignedInUser(data.session.user)}).catch(error=>console.error("Auth session:",error));
