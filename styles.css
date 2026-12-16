@@ -72,3 +72,7 @@
 
 /* Respeita o atributo hidden nas telas e componentes; evita que display:grid/flex reexiba blocos ocultos. */
 [hidden]{display:none!important}
+
+
+/* Explorar: oculta o banner de apresentação para uma tela mais limpa. */
+body:has(#catalog-section:not([hidden])) .welcome{display:none!important}
