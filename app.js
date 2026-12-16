@@ -160,9 +160,52 @@ function renderCatalogResults(list){
     <div class="catalog-cover">${x.cover?'<img src="'+escapeHTML(x.cover)+'" alt="Capa de '+escapeHTML(x.title)+'" loading="lazy" referrerpolicy="no-referrer">':'<span>CAPA<br>INDISPONÍVEL</span>'}</div>
     <div class="catalog-card-body"><span class="catalog-type">${escapeHTML(x.type)} · ${escapeHTML(x.year||"Ano não informado")}</span>
     <h3>${escapeHTML(x.title)}</h3><p>${escapeHTML(x.author||"Autor não informado")}</p>
-    <button class="add-button" data-catalog-add="${i}">＋ Adicionar à biblioteca</button>
+    ${x.volumes?.length?'<details class="volume-details"><summary>'+x.volumes.length+' volumes/edições encontrados</summary><ol>'+x.volumes.map(v=>'<li>'+escapeHTML(v.title)+'</li>').join("")+'</ol></details>':""}
+    <button class="add-button" data-catalog-add="${i}">＋ ${x.volumes?.length?"Adicionar coleção":"Adicionar à biblioteca"}</button>
     ${x.url?'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`).join(""):'<div class="catalog-empty">Nenhum resultado encontrado. Tente outro nome ou autor.</div>';
 }
+function groupVolumes(results){
+  const groups=new Map();
+  results.forEach(book=>{
+    const raw=book.title||"";
+    const match=raw.match(/^(.*?)(?:[,;:]?\\s*(?:vol(?:ume)?\\.?|v\\.?|#)\\s*\\d+|\\s+\\d+\\s*\\(.*\\))$/i);
+    const base=(match?match[1]:raw).replace(/[,:;–-]+$/,"").trim();
+    const key=base.toLocaleLowerCase("pt-BR");
+    if(!groups.has(key))groups.set(key,{...book,title:base||raw,volumes:[]});
+    const group=groups.get(key);
+    if(match||book.volumeNumber){
+      group.volumes.push({title:raw,url:book.url});
+      if(!group.cover&&book.cover)group.cover=book.cover;
+      if(!group.author&&book.author)group.author=book.author;
+      if(!group.year||Number(book.year)<Number(group.year))group.year=book.year;
+    }else if(!group.cover&&book.cover)group.cover=book.cover;
+  });
+  return [...groups.values()].map(group=>{
+    if(group.volumes.length===1)group.volumes=[];
+    if(group.volumes.length>1)group.volumes.sort((a,b)=>a.title.localeCompare(b.title,"pt-BR",{numeric:true}));
+    return group;
+  });
+}
+function loadInterestChoices(){
+  try{return JSON.parse(localStorage.getItem("ordemverso-interests")||"[]")}catch{return []}
+}
+function renderInterestChoices(){
+  const saved=loadInterestChoices();
+  document.querySelectorAll('input[name="interest"]').forEach(input=>input.checked=saved.includes(input.value));
+  if(saved.length)$("interest-status").textContent="Seus gostos estão salvos. Você pode alterá-los a qualquer momento.";
+}
+$("save-interests").addEventListener("click",()=>{
+  const selected=[...document.querySelectorAll('input[name="interest"]:checked')].map(input=>input.value);
+  localStorage.setItem("ordemverso-interests",JSON.stringify(selected));
+  $("interest-status").textContent=selected.length?"Preferências salvas!":"Preferências limpas. Você pode explorar livremente.";
+});
+document.querySelectorAll("[data-example]").forEach(button=>button.addEventListener("click",()=>{
+  $("catalog-query").value=button.dataset.example;
+  $("catalog-type").value=button.dataset.kind;
+  $("catalog-by-author").checked=button.dataset.author==="true";
+  searchCatalog();
+}));
+renderInterestChoices();
 async function catalogFetch(url){
   const response=await fetch(url,{headers:{"Accept":"application/json"}});
   if(!response.ok) throw new Error("A fonte de catálogo respondeu com erro ("+response.status+").");
@@ -201,7 +244,8 @@ async function searchCatalog(){
       const data=await catalogFetch(url);
       results=(data.docs||[]).filter(book=>book.title).map(book=>({id:"openlibrary-"+book.key,title:book.title,author:(book.author_name||[]).join(", "),type:"HQ",year:book.first_publish_year||"",cover:book.cover_i?"https://covers.openlibrary.org/b/id/"+book.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+book.key,description:"Registro bibliográfico do Open Library."}));
     }
-    const seen=new Set();results=results.filter(x=>{const k=x.id||x.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,40);
+    const seen=new Set();results=results.filter(x=>{const k=x.id||x.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,60);
+    if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
     renderCatalogResults(results);
     $("catalog-status").textContent=results.length+" resultado(s). Os registros e capas são fornecidos pelas fontes externas.";
   }catch(error){
@@ -217,7 +261,7 @@ $("catalog-results").addEventListener("click",e=>{
   if(items.some(item=>item.title.toLowerCase()===found.title.toLowerCase()&&item.type===found.type)){
     $("catalog-status").textContent="Esse título já está na sua biblioteca.";return;
   }
-  items.unshift({id:"catalog-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title:found.title,type:found.type,universe:"",author:found.author,status:"Quero começar",progress:0,total:0,description:found.description||"",link:found.url||"",cover_url:found.cover||"",favorite:false,created:Date.now()});
+  items.unshift({id:"catalog-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title:found.title,type:found.type,universe:"",author:found.author,status:"Quero começar",progress:0,total:found.volumes?.length||0,description:(found.description||"")+(found.volumes?.length?" Coleção agrupada com "+found.volumes.length+" volumes: "+found.volumes.map(v=>v.title).join("; "):""),link:found.url||"",cover_url:found.cover||"",favorite:false,created:Date.now()});
   save();$("catalog-status").textContent="Adicionado à sua biblioteca.";
 });
 
