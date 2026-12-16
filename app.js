@@ -49,7 +49,13 @@ function renderCards(){
   $("empty-state").hidden=list.length!==0;
 }
 function render(){
-  renderStats();renderCards();
+  renderStats();
+  const isOrders=activeView==="orders";
+  $("library-section").hidden=isOrders;
+  $("orders-section").hidden=!isOrders;
+  document.querySelector(".welcome").hidden=isOrders;
+  document.querySelector(".stats-grid").hidden=isOrders;
+  if(isOrders){renderOrderGuides();renderOrderDetail();}else renderCards();
   const names={library:"Minha biblioteca",discover:"Explorar",orders:"Ordens de leitura",favorites:"Favoritos"};
   $("breadcrumb-current").textContent=names[activeView]||"Minha biblioteca";
   $("section-title").textContent=activeView==="discover"?"Para descobrir":activeView==="favorites"?"Meus favoritos":activeView==="orders"?"Ordens de leitura":"Minha biblioteca";
@@ -88,4 +94,20 @@ document.querySelectorAll(".nav-item,[data-view]").forEach(btn=>btn.addEventList
 document.querySelectorAll("[data-filter-type]").forEach(btn=>btn.addEventListener("click",()=>{$("type-filter").value=btn.dataset.filterType;activeView="library";render()}));
 $("clear-filters").addEventListener("click",()=>{$("search-input").value="";$("type-filter").value="Todos";$("status-filter").value="Todos";$("sort-filter").value="recent";quickStatus="Todos";document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));render()});
 $("theme-toggle").addEventListener("click",()=>document.body.classList.toggle("light-mode"));
+
+function renderOrderGuides(){
+ const query=($("order-search").value||"").toLocaleLowerCase("pt-BR");const universe=$("order-universe").value||"Todos";
+ const guides=(window.ORDER_GUIDES||[]).filter(g=>(universe==="Todos"||g.universe===universe)&&[g.title,g.universe,g.creator,g.description].join(" ").toLocaleLowerCase("pt-BR").includes(query));
+ $("order-guide-list").innerHTML=guides.length?guides.map(g=>`<button class="guide-choice ${g.id===activeGuideId?"active":""}" data-guide="${g.id}"><span class="guide-type">${escapeHTML(g.universe)} · ${escapeHTML(g.type)}</span><strong>${escapeHTML(g.title)}</strong><small>${escapeHTML(g.years)} · ${g.entries.length} etapas</small></button>`).join(""):'<div class="order-empty">Nenhum guia encontrado.</div>';
+}
+function renderOrderDetail(){
+ const guide=(window.ORDER_GUIDES||[]).find(g=>g.id===activeGuideId);if(!guide){$("order-detail").innerHTML='<div class="order-empty">Selecione um guia para ver a ordem.</div>';return}
+ const done=guide.entries.filter((entry,i)=>orderChecks[guide.id+"-"+i]).length;const pct=Math.round(done/guide.entries.length*100);let lastPhase="";let body="";
+ guide.entries.forEach((entry,i)=>{if(entry.phase!==lastPhase){body+=`<h4 class="order-phase">${escapeHTML(entry.phase)}</h4>`;lastPhase=entry.phase}const key=guide.id+"-"+i;const checked=!!orderChecks[key];const optional=/opcional|complementar|paralelo/i.test(entry.kind);body+=`<article class="order-entry ${checked?"completed":""}"><input class="order-check" type="checkbox" data-order-check="${key}" ${checked?"checked":""} aria-label="Marcar ${escapeHTML(entry.title)} como concluído"><div><div class="entry-title">${escapeHTML(entry.title)}</div><div class="entry-detail">${escapeHTML(entry.detail)}</div><div class="entry-meta"><span>${escapeHTML(entry.year)}</span><span>${escapeHTML(entry.author)}</span></div><a class="entry-link" href="${escapeHTML(entry.link)}" target="_blank" rel="noopener noreferrer">Detalhes e referência ↗</a></div><span class="entry-kind ${optional?"optional":""}">${escapeHTML(entry.kind)}</span></article>`});
+ $("order-detail").innerHTML=`<div class="order-detail-head"><div class="eyebrow">${escapeHTML(guide.universe)} · GUIA DE ${escapeHTML(guide.type)}</div><h3>${escapeHTML(guide.title)}</h3><p>${escapeHTML(guide.description)}</p><div class="guide-meta"><span>${escapeHTML(guide.years)}</span><span>${escapeHTML(guide.creator)}</span><span>${escapeHTML(guide.level)}</span></div></div><div class="guide-progress"><div class="guide-progress-top"><span>Seu progresso neste guia</span><strong>${done}/${guide.entries.length} etapas · ${pct}%</strong></div><div class="guide-progress-track"><div class="guide-progress-fill" style="width:${pct}%"></div></div></div><div class="order-entries">${body}</div><div class="order-sources"><strong>FONTES E LEITURAS DE REFERÊNCIA</strong>${guide.sources.map(s=>`<a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)} ↗</a>`).join("")}</div>`;
+}
+$("order-guide-list").addEventListener("click",e=>{const btn=e.target.closest("[data-guide]");if(!btn)return;activeGuideId=btn.dataset.guide;renderOrderGuides();renderOrderDetail()});
+$("order-detail").addEventListener("change",e=>{const check=e.target.closest("[data-order-check]");if(!check)return;orderChecks[check.dataset.orderCheck]=check.checked;saveOrderChecks();renderOrderDetail()});
+$("order-search").addEventListener("input",renderOrderGuides);$("order-universe").addEventListener("change",renderOrderGuides);
+
 render();
