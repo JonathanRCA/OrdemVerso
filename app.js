@@ -329,9 +329,8 @@ async function ensureRealCovers(list,onUpdate){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   let coverCache={};try{coverCache=JSON.parse(localStorage.getItem("ordemverso-cover-cache")||"{}")}catch{}
   try{
-    await ensureSupabase();
     const keys=list.map(item=>normalize(item.title)).filter(Boolean);
-    if(keys.length){const {data,error}=await supabase.from("catalog_cover_cache").select("title_key,cover_url").in("title_key",keys);if(!error)(data||[]).forEach(row=>{coverCache[row.title_key]=row.cover_url})}
+    if(keys.length){const data=await catalogCacheRequest({action:"get",keys});(data.covers||[]).forEach(row=>{coverCache[row.title_key]=row.cover_url})}
   }catch(error){console.warn("Cache remoto de capas indisponível:",error)}
   const missingManga=list.filter(item=>!item.cover&&item.type==="Mangá");
   if(missingManga.length){
@@ -393,16 +392,21 @@ async function ensureRealCovers(list,onUpdate){
     }catch(error){console.warn("Open Library capa:",item.title,error)}
     return item;
   }
-  async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item);if(item.cover){const key=normalize(item.title);coverCache[key]=item.cover;try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{};try{await ensureSupabase();supabase.from("catalog_cover_cache").upsert({title_key:key,title:item.title,cover_url:item.cover,source:item.id?.startsWith("jikan-")?"jikan":item.id?.startsWith("google-")?"google-books":"catalog"},{onConflict:"title_key"}).then(({error})=>{if(error)console.warn("Não foi possível salvar capa no Supabase:",error)})}catch(error){console.warn("Cache remoto de capas:",error)}}onUpdate?.()}}
+  async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item);if(item.cover){const key=normalize(item.title);coverCache[key]=item.cover;try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{};catalogCacheRequest({action:"put",items:[{title:item.title,cover_url:item.cover,source:item.id?.startsWith("jikan-")?"jikan":item.id?.startsWith("google-")?"google-books":"catalog"}]}).catch(error=>console.warn("Cache remoto de capas:",error))}onUpdate?.()}}
   await Promise.all(Array.from({length:6},()=>worker()));
   return list;
+}
+async function catalogCacheRequest(payload){
+  const response=await fetch(SUPABASE_URL+"/functions/v1/catalog-cover-cache",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify(payload)});
+  if(!response.ok)throw new Error("Cache de capas indisponível ("+response.status+").");
+  return await response.json();
 }
 function cacheCatalogCovers(list){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   let cache={};try{cache=JSON.parse(localStorage.getItem("ordemverso-cover-cache")||"{}")}catch{}
   const rows=[];list.forEach(item=>{if(!item.cover)return;const key=normalize(item.title);cache[key]=item.cover;rows.push({title_key:key,title:item.title,cover_url:item.cover,source:item.id?.startsWith("jikan-")?"jikan":item.id?.startsWith("google-")?"google-books":"catalog"})});
   try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(cache))}catch{}
-  if(rows.length)ensureSupabase().then(()=>supabase.from("catalog_cover_cache").upsert(rows,{onConflict:"title_key"})).then(({error})=>{if(error)console.warn("Cache de capas:",error)}).catch(error=>console.warn("Cache Supabase:",error));
+  if(rows.length)catalogCacheRequest({action:"put",items:rows.map(row=>({title:row.title,cover_url:row.cover_url,source:row.source}))}).catch(error=>console.warn("Cache Supabase:",error));
 }
 function renderCatalogResults(list){
   catalogItems=list;
@@ -491,11 +495,16 @@ async function searchCatalog(){
         return {id:"google-"+entry.id,title:info.title||"",author:(info.authors||[]).join(", "),type:"Novel",year:info.publishedDate?.slice(0,4)||"",cover:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||"",url:info.infoLink||"https://books.google.com/books?q="+encodeURIComponent(query),description:info.description||""};
       }).filter(item=>item.title);
     }else if(type==="BL"){
-      const data=await catalogFetch("https://api.jikan.moe/v4/manga?genres=28&q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
-      if(sequence!==catalogSearchSequence)return;
-      results=(data.data||[]).map(m=>({id:"jikan-bl-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"BL — Boys' Love"})).filter(x=>x.title);
       const normalizedQuery=query.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-      results=results.filter(x=>x.title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes(normalizedQuery)||normalizedQuery.split(" ").some(word=>word.length>2&&x.title.toLowerCase().includes(word)));
+      const matchesQuery=title=>{const normalized=String(title||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return normalized.includes(normalizedQuery)||normalizedQuery.split(" ").some(word=>word.length>2&&normalized.includes(word))};
+      const localBL=catalogItems.filter(item=>item.shelf==="BL — Boys' Love"&&matchesQuery(item.title));
+      if(localBL.length){
+        results=localBL.map(item=>({...item}));
+      }else{
+        const data=await catalogFetch("https://api.jikan.moe/v4/manga?genres=28&q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
+        if(sequence!==catalogSearchSequence)return;
+        results=(data.data||[]).map(m=>({id:"jikan-bl-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"BL — Boys' Love"})).filter(x=>x.title&&matchesQuery(x.title));
+      }
     }else if(type==="Mangá"){
       if(byAuthor){
         const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=3");
