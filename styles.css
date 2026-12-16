@@ -440,3 +440,110 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .catalog-card{background:#191f27!important;background-image:none!important;border-color:#303b47!important}
 .catalog-cover{background:#202833!important}
 .sidebar-bottom{background:transparent!important}
+
+
+/* ORDEMVERSO — retorno ao violeta, com direção visual mais limpa */
+:root{
+ color-scheme:dark;
+ --bg:#100e17;--panel:#181522;--panel2:#211c30;--line:#302940;
+ --text:#f1edf8;--muted:#aaa2b8;
+ --purple:#b49aff;--purple2:#9473e8;
+ --green:#a995e8;--orange:#d7ad83;--blue:#9ba9d7;
+}
+html,body{background:#100e17!important;color:#f1edf8!important;color-scheme:dark}
+body{background:#100e17!important}
+.sidebar{background:#14111d!important;border-color:#292335!important}
+.brand,.brand-light{color:#f1edf8!important}
+.brand-mark{background:#8d6bd8!important;color:#fff!important;box-shadow:none!important}
+.side-label{color:#817990!important}
+.nav-item{color:#aaa2b8!important}
+.nav-item.active,.nav-item:hover{background:#292139!important;color:#d0bcff!important}
+.collection-links button{color:#aaa2b8!important}
+.collection-links button:hover{background:#211c30!important}
+.dot.purple,.dot.pink,.dot.blue{background:#a88be9!important}
+.mini-card{background:#1c1827!important;border:1px solid #302940!important;color:#f1edf8!important}
+.mini-card p{color:#aaa2b8!important}
+.mini-card button,.mini-icon{color:#c0aaff!important}
+.profile{border-color:#302940!important}
+.avatar{background:#302442!important;color:#d0bcff!important}
+.main{color:#f1edf8!important}
+.topbar{background:#100e17f2!important;border-color:#302940!important}
+.breadcrumb,.breadcrumb strong{color:#e6e0f0!important}
+.local-pill{color:#aaa2b8!important}
+.local-pill i{background:#a88be9!important}
+.icon-button,.close-button{background:#181522!important;border-color:#393149!important;color:#d8d0e5!important}
+.add-button{background:#8b69d6!important;color:#fff!important;border:1px solid #a184e8!important;box-shadow:none!important;border-radius:10px}
+.add-button:hover{background:#9a7ae2!important;filter:none!important}
+.welcome{background:linear-gradient(125deg,#211a30,#191522 72%)!important;border:1px solid #382d4b!important;color:#f1edf8!important;box-shadow:none!important}
+.eyebrow{color:#c2aaff!important}.eyebrow span{background:#b49aff!important}
+.welcome h1{color:#f4f0fa!important}.welcome h1 em{color:#b49aff!important}
+.welcome p{color:#b5aec2!important}
+.orbit{border-color:#b49aff30!important}
+.art-core{background:#8b69d6!important;box-shadow:none!important}
+.spark{color:#c2aaff!important}
+.stat-card,.title-card,.interest-panel,.order-detail,.order-guide-list{background:#181522!important;border:1px solid #302940!important;box-shadow:none!important;color:#f1edf8!important}
+.stat-card strong{color:#f1edf8!important}.stat-card small{color:#aaa2b8!important}
+.stat-icon.violet,.stat-icon.green,.stat-icon.orange,.stat-icon.blue{background:#292139!important;color:#c2aaff!important}
+.section-heading h2,.catalog-heading h2{color:#f1edf8!important}
+.section-heading p,.catalog-heading p{color:#aaa2b8!important}
+.search-box,.toolbar select,.catalog-toolbar select,.catalog-toolbar input,.search-box input{background:#181522!important;border:1px solid #393149!important;color:#f1edf8!important}
+.search-box input::placeholder,.catalog-toolbar input::placeholder{color:#817990!important}
+.search-box:focus-within{border-color:#a88be9!important;box-shadow:0 0 0 3px #a88be91c!important}
+.catalog-status{color:#c2aaff!important}
+.catalog-shelf-title{color:#e6def5!important;border-color:#302940!important}
+.catalog-card{background:#181522!important;border:1px solid #302940!important;box-shadow:none!important;color:#f1edf8!important}
+.catalog-card:hover{border-color:#66518c!important;box-shadow:0 8px 24px #0003!important}
+.catalog-cover{background:#211c30!important}
+.catalog-card h3{color:#f4f0fa!important}.catalog-card p{color:#aaa2b8!important}
+.catalog-type{color:#c2aaff!important}
+.detail-button{background:#241e33!important;border:1px solid #413653!important;color:#d4c4ff!important}
+.detail-button:hover{background:#302543!important;border-color:#7962a4!important}
+.catalog-card a{color:#c2aaff!important}
+.work-hero,.work-info-block,.work-fact{background:#181522!important;border:1px solid #302940!important;box-shadow:none!important;color:#f1edf8!important}
+.work-hero{background:linear-gradient(135deg,#211a30,#181522 72%)!important;border-color:#382d4b!important}
+.work-kicker{background:#292139!important;border-color:#49395f!important;color:#d0bcff!important}
+.work-heading h2,.work-info-block h3{color:#f4f0fa!important}
+.work-byline,.work-info-block p,.work-volume-list{color:#b5aec2!important}
+.work-meta span{background:#211c30!important;border-color:#393149!important;color:#d2c9e1!important}
+.work-fact span,.work-extra-list span{color:#aaa2b8!important}
+.work-fact b,.work-extra-list b{color:#eee8f6!important}
+.work-source-link{color:#c2aaff!important}
+.work-note{color:#91899f!important}
+.work-back{background:#181522!important;border-color:#393149!important;color:#d0bcff!important}
+input,select,textarea{color:#f1edf8!important;accent-color:#a88be9}
+dialog{background:#181522!important;color:#f1edf8!important;border:1px solid #393149!important}
+dialog label{color:#d2c9e1!important}
+dialog input,dialog select,dialog textarea{background:#100e17!important;border:1px solid #393149!important;color:#f1edf8!important}
+.cancel-button{background:#211c30!important;color:#d2c9e1!important;border:1px solid #393149!important}
+.mobile-nav{background:#14111d!important;border-top:1px solid #302940!important}
+.mobile-nav .nav-item{color:#aaa2b8!important}
+.mobile-nav .nav-item.active{background:#292139!important;color:#d0bcff!important}
+footer{color:#91899f!important;border-color:#302940!important}
+::selection{background:#7052ad!important;color:#fff!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b49aff!important;outline-offset:3px}
+
+/* Acabamento mobile: menos blocos pesados, mais respiro e leitura */
+@media(max-width:620px){
+ body{background:#100e17!important}
+ .main{padding-left:18px!important;padding-right:18px!important}
+ .topbar{background:#100e17f2!important;border-bottom:1px solid #292335!important}
+ .welcome{min-height:0!important;margin:20px 0 20px!important;padding:23px 22px!important;border-radius:16px!important;background:linear-gradient(135deg,#211a30,#191522 78%)!important}
+ .welcome h1{font-size:clamp(28px,8vw,36px)!important;line-height:1.12!important;letter-spacing:-1px!important;margin:13px 0 10px!important}
+ .welcome p{font-size:13px!important;line-height:1.55!important}
+ .stats-grid{gap:10px!important}
+ .stat-card{min-height:102px!important;padding:14px!important;border-radius:13px!important}
+ .stat-top{font-size:8px!important;letter-spacing:1px!important}
+ .stat-icon{width:29px!important;height:29px!important}
+ .stat-card>strong{font-size:25px!important;margin:7px 0 2px!important}
+ .stat-card>small{font-size:10px!important}
+ .library-section,.catalog-section{margin-top:31px!important}
+ .section-heading h2,.catalog-heading h2{font-size:24px!important;letter-spacing:-.6px!important}
+ .section-heading p,.catalog-heading p{font-size:11px!important;line-height:1.5!important}
+ .toolbar,.catalog-toolbar{gap:8px!important}
+ .search-box{border-radius:11px!important}
+ .catalog-card{border-radius:13px!important}
+ .catalog-card-body{padding:12px!important}
+ .catalog-card h3{font-size:13px!important}
+ .mobile-nav{background:#14111df5!important;border-top:1px solid #302940!important;box-shadow:0 -8px 25px #0004!important}
+ .mobile-nav .nav-item.active{border-radius:12px!important}
+}
