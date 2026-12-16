@@ -1,0 +1,91 @@
+const STORAGE_KEY = "ordemverso-library-v1";
+const starterItems = [
+  {id:"seed-1",title:"Batman: Ano Um",type:"HQ",universe:"DC",author:"Frank Miller e David Mazzucchelli",status:"Quero começar",progress:0,total:4,description:"Uma releitura das origens do Batman.",link:"https://www.dc.com/characters/batman",favorite:true,created:1},
+  {id:"seed-2",title:"Lanterna Verde: Renascimento",type:"HQ",universe:"DC",author:"Geoff Johns",status:"Em andamento",progress:2,total:6,description:"O retorno de Hal Jordan ao universo dos Lanternas.",link:"https://www.dc.com/characters/green-lantern",favorite:false,created:2},
+  {id:"seed-3",title:"One Piece",type:"Mangá",universe:"One Piece",author:"Eiichiro Oda",status:"Em andamento",progress:35,total:0,description:"A jornada de Luffy e sua tripulação em busca do lendário tesouro.",link:"https://www.viz.com/one-piece",favorite:true,created:3},
+  {id:"seed-4",title:"Jujutsu Kaisen",type:"Mangá",universe:"Jujutsu Kaisen",author:"Gege Akutami",status:"Quero começar",progress:0,total:0,description:"Feiticeiros enfrentam maldições perigosas.",link:"https://www.viz.com/jujutsu-kaisen",favorite:false,created:4},
+  {id:"seed-5",title:"Frieren e a Jornada para o Além",type:"Anime",universe:"Frieren",author:"Madhouse",status:"Concluído",progress:28,total:28,description:"Uma elfa reflete sobre o tempo e os laços deixados por uma aventura.",link:"https://frieren-anime.jp/",favorite:true,created:5},
+  {id:"seed-6",title:"Mob Psycho 100",type:"Anime",universe:"Mob Psycho",author:"Bones",status:"Concluído",progress:37,total:37,description:"Um jovem paranormal aprende a lidar com suas emoções.",link:"https://mobpsycho100.com/",favorite:false,created:6},
+  {id:"seed-7",title:"Superman: As Quatro Estações",type:"HQ",universe:"DC",author:"Jeph Loeb e Tim Sale",status:"Pausado",progress:1,total:4,description:"Uma história sensível sobre o início da jornada do Superman.",link:"https://www.dc.com/characters/superman",favorite:false,created:7},
+  {id:"seed-8",title:"Chainsaw Man",type:"Mangá",universe:"Chainsaw Man",author:"Tatsuki Fujimoto",status:"Quero começar",progress:0,total:0,description:"Um jovem caçador de demônios ganha uma nova vida inesperada.",link:"https://www.viz.com/chainsaw-man",favorite:false,created:8}
+];
+let items = loadItems();
+let activeView = "library";
+let quickStatus = "Todos";
+const $ = (id) => document.getElementById(id);
+function loadItems(){try{const saved=localStorage.getItem(STORAGE_KEY);return saved?JSON.parse(saved):starterItems.slice()}catch{return starterItems.slice()}}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(items));render()}
+function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function progressPercent(item){if(item.total>0)return Math.min(100,Math.round(item.progress/item.total*100));return item.status==="Concluído"?100:0}
+function renderStats(){
+  $("stat-total").textContent=items.length;
+  $("stat-done").textContent=items.filter(x=>x.status==="Concluído").length;
+  $("stat-progress").textContent=items.filter(x=>x.status==="Em andamento").length;
+  $("stat-planned").textContent=items.filter(x=>x.status==="Quero começar").length;
+  $("count-hq").textContent=items.filter(x=>x.type==="HQ").length;
+  $("count-manga").textContent=items.filter(x=>x.type==="Mangá").length;
+  $("count-anime").textContent=items.filter(x=>x.type==="Anime").length;
+}
+function getVisibleItems(){
+  const query=$("search-input").value.trim().toLocaleLowerCase("pt-BR");
+  const type=$("type-filter").value,status=$("status-filter").value,sort=$("sort-filter").value;
+  let result=items.filter(item=>{
+    const matches=[item.title,item.universe,item.author].join(" ").toLocaleLowerCase("pt-BR").includes(query);
+    return matches&&(type==="Todos"||item.type===type)&&(status==="Todos"||item.status===status)&&(quickStatus==="Todos"||item.status===quickStatus)&&(activeView!=="favorites"||item.favorite);
+  });
+  if(activeView==="discover")result=result.filter(x=>x.status==="Quero começar");
+  if(sort==="az")result.sort((a,b)=>a.title.localeCompare(b.title,"pt-BR"));
+  else if(sort==="progress")result.sort((a,b)=>progressPercent(b)-progressPercent(a));
+  else result.sort((a,b)=>b.created-a.created);
+  return result;
+}
+function renderCards(){
+  const list=getVisibleItems();$("title-grid").innerHTML=list.map(item=>{
+    const percent=progressPercent(item),kind=item.type==="HQ"?"cover-hq":item.type==="Mangá"?"cover-manga":"cover-anime";
+    const statusClass=item.status==="Concluído"?"done":item.status==="Em andamento"?"progress":"";
+    const progressText=item.total>0?item.progress+" / "+item.total:(item.status==="Concluído"?"Finalizado":item.progress+" registrados");
+    return `<article class="title-card"><div class="cover ${kind}"><span class="cover-tag">${escapeHTML(item.type.toUpperCase())}</span><div class="cover-word">${escapeHTML(item.title)}</div></div><div class="card-content"><div class="card-top"><h3 class="card-title">${escapeHTML(item.title)}</h3><button class="favorite-btn ${item.favorite?"active":""}" data-favorite="${item.id}" title="Favoritar">${item.favorite?"♥":"♡"}</button></div><div class="card-meta">${escapeHTML(item.universe||"Sem universo")} · ${escapeHTML(item.author||"Autor não informado")}</div><div class="status-line"><span class="status-pill ${statusClass}">${escapeHTML(item.status)}</span><span>${progressText}</span></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div><div class="card-actions"><button data-edit="${item.id}">Editar</button><button data-next="${item.id}">Atualizar progresso</button>${item.link?'<button data-link="'+escapeHTML(item.id)+'">Link oficial ↗</button>':""}</div></div></article>`;
+  }).join("");
+  $("empty-state").hidden=list.length!==0;
+}
+function render(){
+  renderStats();renderCards();
+  const names={library:"Minha biblioteca",discover:"Explorar",orders:"Ordens de leitura",favorites:"Favoritos"};
+  $("breadcrumb-current").textContent=names[activeView]||"Minha biblioteca";
+  $("section-title").textContent=activeView==="discover"?"Para descobrir":activeView==="favorites"?"Meus favoritos":activeView==="orders"?"Ordens de leitura":"Minha biblioteca";
+  $("section-subtitle").textContent=activeView==="discover"?"Títulos que estão esperando por você.":activeView==="favorites"?"Suas histórias favoritas reunidas.":"Tudo o que você acompanha, em um só lugar.";
+}
+function openDialog(item=null){
+  $("title-form").reset();$("edit-id").value=item?.id||"";
+  $("dialog-title").textContent=item?"Editar título":"Adicionar título";
+  $("field-title").value=item?.title||"";$("field-type").value=item?.type||"HQ";$("field-status").value=item?.status||"Quero começar";
+  $("field-universe").value=item?.universe||"";$("field-author").value=item?.author||"";
+  $("field-progress").value=item?.progress??0;$("field-total").value=item?.total||"";
+  $("field-link").value=item?.link||"";$("field-description").value=item?.description||"";
+  $("title-dialog").showModal();
+}
+function updateStatus(id,status){const item=items.find(x=>x.id===id);if(!item)return;item.status=status;if(status==="Concluído"&&item.total>0)item.progress=item.total;save()}
+$("open-add").addEventListener("click",()=>openDialog());$("empty-add").addEventListener("click",()=>openDialog());
+$("close-dialog").addEventListener("click",()=>$("title-dialog").close());$("cancel-dialog").addEventListener("click",()=>$("title-dialog").close());
+$("title-form").addEventListener("submit",e=>{
+  e.preventDefault();const id=$("edit-id").value;
+  const item={id:id||"item-"+Date.now(),title:$("field-title").value.trim(),type:$("field-type").value,status:$("field-status").value,universe:$("field-universe").value.trim(),author:$("field-author").value.trim(),progress:Math.max(0,Number($("field-progress").value)||0),total:Math.max(0,Number($("field-total").value)||0),link:$("field-link").value.trim(),description:$("field-description").value.trim(),favorite:false,created:Date.now()};
+  if(item.total>0)item.progress=Math.min(item.progress,item.total);
+  const old=items.find(x=>x.id===id);if(old)item.favorite=old.favorite;
+  if(id)items=items.map(x=>x.id===id?item:x);else items.unshift(item);
+  save();$("title-dialog").close();
+});
+$("title-grid").addEventListener("click",e=>{
+  const fav=e.target.closest("[data-favorite]");if(fav){const item=items.find(x=>x.id===fav.dataset.favorite);item.favorite=!item.favorite;save();return}
+  const edit=e.target.closest("[data-edit]");if(edit){openDialog(items.find(x=>x.id===edit.dataset.edit));return}
+  const next=e.target.closest("[data-next]");if(next){const item=items.find(x=>x.id===next.dataset.next);if(item.total>0)item.progress=Math.min(item.total,item.progress+1);else item.progress++;if(item.total>0&&item.progress>=item.total)item.status="Concluído";else item.status="Em andamento";save();return}
+  const link=e.target.closest("[data-link]");if(link){const item=items.find(x=>x.id===link.dataset.link);if(item?.link)window.open(item.link,"_blank","noopener,noreferrer")}
+});
+$("search-input").addEventListener("input",renderCards);
+["type-filter","status-filter","sort-filter"].forEach(id=>$(id).addEventListener("change",renderCards));
+document.querySelectorAll(".chip").forEach(chip=>chip.addEventListener("click",()=>{quickStatus=chip.dataset.status;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c===chip));$("status-filter").value="Todos";renderCards()}));
+document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>{activeView=btn.dataset.view;quickStatus="Todos";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));$("status-filter").value="Todos";render()}));
+document.querySelectorAll("[data-filter-type]").forEach(btn=>btn.addEventListener("click",()=>{$("type-filter").value=btn.dataset.filterType;activeView="library";render()}));
+$("clear-filters").addEventListener("click",()=>{$("search-input").value="";$("type-filter").value="Todos";$("status-filter").value="Todos";$("sort-filter").value="recent";quickStatus="Todos";document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));render()});
+$("theme-toggle").addEventListener("click",()=>document.body.classList.toggle("light-mode"));
+render();
