@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=explore-2">
+  <link rel="stylesheet" href="styles.css?v=explore-3">
 </head>
 <body>
   <aside class="sidebar">
@@ -84,13 +84,18 @@
         </div>
         <div class="interest-actions"><button class="add-button" id="save-interests" type="button">Salvar meus gostos</button><span id="interest-status" role="status">Opcional — você pode explorar sem responder.</span></div>
       </section>
-      <div class="explore-examples"><strong>EXEMPLOS PARA COMEÇAR</strong><div class="example-chips">
+      <div class="explore-examples"><strong>BUSCAS RÁPIDAS</strong><div class="example-chips">
         <button type="button" data-example="Batman" data-kind="HQ">Batman</button>
+        <button type="button" data-example="Homem-Aranha" data-kind="HQ">Homem-Aranha</button>
+        <button type="button" data-example="Superman" data-kind="HQ">Superman</button>
+        <button type="button" data-example="X-Men" data-kind="HQ">X-Men</button>
         <button type="button" data-example="Akira" data-kind="Mangá">Akira</button>
         <button type="button" data-example="One Piece" data-kind="Mangá">One Piece</button>
+        <button type="button" data-example="Berserk" data-kind="Mangá">Berserk</button>
         <button type="button" data-example="Sandman" data-kind="HQ">Sandman</button>
         <button type="button" data-example="Frank Miller" data-kind="HQ" data-author="true">Frank Miller · autor</button>
       </div></div>
+      <div class="featured-intro"><span class="eyebrow">SELEÇÃO PARA VOCÊ</span><h3>Não sabe o que procurar? Comece por aqui.</h3><p>Uma seleção inicial de HQs e mangás, sem precisar digitar nada.</p></div>
       <div class="catalog-toolbar">
         <label class="search-box"><span>⌕</span><input id="catalog-query" type="search" placeholder="Digite o título ou nome do autor..."></label>
         <select id="catalog-type" aria-label="Tipo de obra"><option>Mangá</option><option>HQ</option></select>
@@ -106,7 +111,7 @@
       <div class="orders-hero"><div><div class="eyebrow">GUIAS DE LEITURA E MARATONA</div><h2>Entre na história<br><em>na ordem certa.</em></h2><p>Guias organizados por universo, era e saga. Marque cada etapa e continue de onde parou.</p></div><div class="orders-emblem">☷</div></div>
       <div class="order-toolbar">
         <label class="search-box"><span>⌕</span><input id="order-search" type="search" placeholder="Ex.: ordem para ler Batman..."></label>
-        <select id="order-universe" aria-label="Universo"><option value="Todos">Todos os universos</option><option value="DC">DC</option><option value="Mangá">Mangá</option></select>
+        <select id="order-universe" aria-label="Universo"><option value="Todos">Todos os universos</option><option value="DC">DC</option><option value="Marvel">Marvel</option><option value="Image Comics">Image Comics</option><option value="Mangá">Mangá</option></select>
       </div>
       <div class="order-layout">
         <aside class="order-guide-list" id="order-guide-list"></aside>
@@ -143,6 +148,6 @@
     </form>
   </dialog>
   <script src="orders-data.js"></script>
-  <script src="app.js?v=explore-2"></script>
+  <script src="app.js?v=explore-3"></script>
 </body>
 </html>
