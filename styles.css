@@ -11,3 +11,27 @@
 .auth-message{min-height:1.2em;color:var(--accent);font-size:.85rem;overflow-wrap:anywhere}
 .auth-logout{margin-top:1rem}
 #auth-dialog{max-width:460px}
+
+
+/* Navegação móvel fixa e sempre acessível */
+@media(max-width:620px){
+  .mobile-nav{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:1000;
+    display:flex;
+    justify-content:space-around;
+    gap:4px;
+    padding:9px 8px calc(9px + env(safe-area-inset-bottom));
+    background:rgba(22,20,30,.97);
+    border-top:1px solid var(--line);
+    border-bottom:0;
+    box-shadow:0 -8px 24px #0005;
+    overflow-x:auto;
+    backdrop-filter:blur(14px);
+  }
+  .mobile-nav .nav-item{flex:1;justify-content:center;min-height:44px;padding:8px 5px}
+  .main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .mobile-nav .nav-item.active{background:#332849;border-radius:9px;color:#d2c0ff}
+  .light-mode .mobile-nav{background:rgba(255,255,255,.97)}
+}
