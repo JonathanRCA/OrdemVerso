@@ -58,3 +58,7 @@
 .volume-details summary{cursor:pointer;color:#bba2ff}
 .volume-details ol{padding-left:18px;line-height:1.7;max-height:130px;overflow:auto}
 @media(max-width:620px){.interest-panel{padding:15px}.interest-options{gap:6px}.interest-options label{font-size:9px;padding:7px 9px}}
+
+.featured-intro{margin:24px 0 8px}.featured-intro h3{font:600 18px "Space Grotesk";margin:5px 0}.featured-intro p{font-size:11px;color:var(--muted);margin:0}
+.catalog-shelf-title{grid-column:1/-1;font:600 15px "Space Grotesk";margin:24px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.catalog-loading{grid-column:1/-1;padding:35px 12px;text-align:center;color:var(--muted);font-size:12px}
