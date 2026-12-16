@@ -59,6 +59,19 @@
       <div class="title-grid" id="title-grid"></div>
       <div class="empty-state" id="empty-state" hidden><div>⌕</div><h3>Nenhum título encontrado</h3><p>Tente mudar os filtros ou adicione um novo título à sua biblioteca.</p><button class="add-button" id="empty-add">＋ Adicionar título</button></div>
     </section>
+
+    <section class="orders-section" id="orders-section" hidden>
+      <div class="orders-hero"><div><div class="eyebrow">GUIAS DE LEITURA E MARATONA</div><h2>Entre na história<br><em>na ordem certa.</em></h2><p>Guias organizados por universo, era e saga. Marque cada etapa e continue de onde parou.</p></div><div class="orders-emblem">☷</div></div>
+      <div class="order-toolbar">
+        <label class="search-box"><span>⌕</span><input id="order-search" type="search" placeholder="Buscar guia, saga ou autor..."></label>
+        <select id="order-universe" aria-label="Universo"><option value="Todos">Todos os universos</option><option value="DC">DC</option></select>
+      </div>
+      <div class="order-layout">
+        <aside class="order-guide-list" id="order-guide-list"></aside>
+        <div class="order-detail" id="order-detail"></div>
+      </div>
+      <p class="order-disclaimer">As ordens são guias editoriais recomendados, não uma única cronologia oficial. Itens opcionais e histórias paralelas aparecem identificados. Os links externos servem como referência; a disponibilidade de leitura depende da editora e da região.</p>
+    </section>
     <footer>ORDEMVERSO <span>✦</span><small>Feito para quem ama boas histórias.</small></footer>
   </main>
 
@@ -76,6 +89,6 @@
       <div class="dialog-actions"><button type="button" class="cancel-button" id="cancel-dialog">Cancelar</button><button class="add-button" type="submit">Salvar título <span>→</span></button></div>
     </form>
   </dialog>
-  <script src="app.js"></script>
+  <script src="orders-data.js"></script>\n  <script src="app.js"></script>
 </body>
 </html>
