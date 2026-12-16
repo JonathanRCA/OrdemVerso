@@ -158,27 +158,48 @@ function renderCatalogMessage(){
     loadFeaturedCatalog();
   }
 }
+const featuredFallback=[
+ {id:"featured-batman-year-one",title:"Batman: Ano Um",author:"Frank Miller e David Mazzucchelli",type:"HQ",year:"1987",url:"https://openlibrary.org/search?q=Batman+Year+One",shelf:"HQs para começar"},
+ {id:"featured-watchmen",title:"Watchmen",author:"Alan Moore e Dave Gibbons",type:"HQ",year:"1986",url:"https://openlibrary.org/search?q=Watchmen+Alan+Moore",shelf:"HQs para começar"},
+ {id:"featured-sandman",title:"Sandman",author:"Neil Gaiman",type:"HQ",year:"1989",url:"https://openlibrary.org/search?q=The+Sandman+Neil+Gaiman",shelf:"HQs para começar"},
+ {id:"featured-superman",title:"All-Star Superman",author:"Grant Morrison e Frank Quitely",type:"HQ",year:"2005",url:"https://openlibrary.org/search?q=All+Star+Superman",shelf:"HQs para começar"},
+ {id:"featured-spiderman",title:"Homem-Aranha: Azul",author:"Jeph Loeb e Tim Sale",type:"HQ",year:"2002",url:"https://openlibrary.org/search?q=Spider-Man+Blue",shelf:"HQs para começar"},
+ {id:"featured-akira",title:"Akira",author:"Katsuhiro Otomo",type:"Mangá",year:"1982",url:"https://openlibrary.org/search?q=Akira+Katsuhiro+Otomo",shelf:"Mangás para descobrir"},
+ {id:"featured-onepiece",title:"One Piece",author:"Eiichiro Oda",type:"Mangá",year:"1997",url:"https://openlibrary.org/search?q=One+Piece+Eiichiro+Oda",shelf:"Mangás para descobrir"},
+ {id:"featured-berserk",title:"Berserk",author:"Kentaro Miura",type:"Mangá",year:"1989",url:"https://openlibrary.org/search?q=Berserk+Kentaro+Miura",shelf:"Mangás para descobrir"},
+ {id:"featured-deathnote",title:"Death Note",author:"Tsugumi Ohba e Takeshi Obata",type:"Mangá",year:"2003",url:"https://openlibrary.org/search?q=Death+Note",shelf:"Mangás para descobrir"},
+ {id:"featured-fullmetal",title:"Fullmetal Alchemist",author:"Hiromu Arakawa",type:"Mangá",year:"2001",url:"https://openlibrary.org/search?q=Fullmetal+Alchemist",shelf:"Mangás para descobrir"},
+ {id:"featured-naruto",title:"Naruto",author:"Masashi Kishimoto",type:"Mangá",year:"1999",url:"https://openlibrary.org/search?q=Naruto+Masashi+Kishimoto",shelf:"Mangás para descobrir"},
+ {id:"featured-vinland",title:"Vinland Saga",author:"Makoto Yukimura",type:"Mangá",year:"2005",url:"https://openlibrary.org/search?q=Vinland+Saga",shelf:"Mangás para descobrir"}
+];
 async function loadFeaturedCatalog(){
   featuredLoaded=true;
+  renderCatalogResults(featuredFallback);
+  $("catalog-status").textContent="Seleção inicial pronta. Buscando capas e registros atualizados…";
+  const timeoutFetch=url=>Promise.race([
+    catalogFetch(url),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("Tempo esgotado")),6500))
+  ]);
   const [mangaResult,comicsResult]=await Promise.allSettled([
-    catalogFetch("https://api.jikan.moe/v4/top/manga?limit=12"),
-    catalogFetch("https://openlibrary.org/search.json?subject=graphic+novels&limit=12&fields=key,title,author_name,first_publish_year,cover_i")
+    timeoutFetch("https://api.jikan.moe/v4/top/manga?limit=12"),
+    timeoutFetch("https://openlibrary.org/search.json?subject=graphic+novels&limit=12&fields=key,title,author_name,first_publish_year,cover_i")
   ]);
   let manga=[],comics=[];
   if(mangaResult.status==="fulfilled"){
     manga=(mangaResult.value.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"Mangás populares"}));
   }else{
     try{
-      const fallback=await catalogFetch("https://openlibrary.org/search.json?subject=manga&limit=12&fields=key,title,author_name,first_publish_year,cover_i");
-      manga=(fallback.docs||[]).map(b=>({id:"openlibrary-manga-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"Mangá",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"Mangás para descobrir"}));
+      const fallback=await timeoutFetch("https://openlibrary.org/search.json?subject=manga&limit=12&fields=key,title,author_name,first_publish_year,cover_i");
+      manga=(fallback.docs||[]).map(b=>({id:"openlibrary-manga-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"Mangá",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"Mangás populares"}));
     }catch{}
   }
   if(comicsResult.status==="fulfilled"){
     comics=(comicsResult.value.docs||[]).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"HQs e graphic novels"}));
   }
-  const all=[...groupVolumes(manga),...comics];
-  renderCatalogResults(all);
-  $("catalog-status").textContent=all.length?"Sugestões para explorar: "+manga.length+" mangás e "+comics.length+" HQs. Os resultados variam conforme as fontes externas.":"Não foi possível carregar as sugestões agora. Você ainda pode pesquisar pelo nome de uma obra.";
+  const dynamic=[...groupVolumes(manga),...comics];
+  const list=dynamic.length?dynamic:featuredFallback;
+  renderCatalogResults(list);
+  $("catalog-status").textContent=dynamic.length?"Sugestões atualizadas: "+manga.length+" mangás e "+comics.length+" HQs.":"Mostrando seleção inicial. A fonte externa está indisponível no momento; use a busca para tentar novamente.";
 }
 function renderCatalogResults(list){
   catalogItems=list;
