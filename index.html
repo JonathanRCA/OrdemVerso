@@ -66,6 +66,20 @@
       <div class="empty-state" id="empty-state" hidden><div>⌕</div><h3>Nenhum título encontrado</h3><p>Tente mudar os filtros ou adicione um novo título à sua biblioteca.</p><button class="add-button" id="empty-add">＋ Adicionar título</button></div>
     </section>
 
+
+    <section class="catalog-section" id="catalog-section" hidden>
+      <div class="catalog-heading"><div class="eyebrow">CATÁLOGO EXTERNO</div><h2>Explore HQs e mangás</h2><p>Pesquise por obra ou por autor. Escolha o que deseja guardar na sua biblioteca.</p></div>
+      <div class="catalog-toolbar">
+        <label class="search-box"><span>⌕</span><input id="catalog-query" type="search" placeholder="Digite o título ou nome do autor..."></label>
+        <select id="catalog-type" aria-label="Tipo de obra"><option>Mangá</option><option>HQ</option></select>
+        <label class="author-toggle"><input id="catalog-by-author" type="checkbox"> Buscar por autor</label>
+        <button class="add-button" id="catalog-search">Pesquisar</button>
+      </div>
+      <p class="catalog-status" id="catalog-status" role="status">Mangás: Jikan. HQs: Open Library. O catálogo depende da cobertura de cada fonte.</p>
+      <div class="catalog-results" id="catalog-results"></div>
+      <p class="catalog-note">As capas pertencem às editoras e titulares dos direitos. O OrdemVerso exibe imagens de referência e não hospeda capítulos ou edições completas.</p>
+    </section>
+
     <section class="orders-section" id="orders-section" hidden>
       <div class="orders-hero"><div><div class="eyebrow">GUIAS DE LEITURA E MARATONA</div><h2>Entre na história<br><em>na ordem certa.</em></h2><p>Guias organizados por universo, era e saga. Marque cada etapa e continue de onde parou.</p></div><div class="orders-emblem">☷</div></div>
       <div class="order-toolbar">
@@ -107,6 +121,6 @@
     </form>
   </dialog>
   <script src="orders-data.js"></script>
-  <script src="app.js?v=nav-fix-2"></script>
+  <script src="app.js?v=catalog-1"></script>
 </body>
 </html>
