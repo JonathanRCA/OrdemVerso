@@ -432,3 +432,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .catalog-card{background:#191f27!important;border:1px solid #303b47!important}
  .work-hero{background:linear-gradient(145deg,#1b292b,#191f27)!important}
 }
+
+/* Final neutralization: keep jade only for interactive emphasis */
+.mini-card{background:#1c242b!important;border-color:#303b47!important;color:#e8edf2!important}
+.mini-card p{color:#aab4c0!important}
+.mini-card button{color:#aab4c0!important}
+.catalog-card{background:#191f27!important;background-image:none!important;border-color:#303b47!important}
+.catalog-cover{background:#202833!important}
+.sidebar-bottom{background:transparent!important}
