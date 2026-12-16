@@ -70,7 +70,35 @@ function getVisibleItems(){
   else result.sort((a,b)=>b.created-a.created);
   return result;
 }
+let libraryCoverLookupRunning=false;
+function ensureLibraryCovers(){
+  if(libraryCoverLookupRunning)return;
+  const pending=items.filter(item=>!item.cover_url&&!item._coverLookupDone).slice(0,30);
+  if(!pending.length)return;
+  libraryCoverLookupRunning=true;
+  pending.forEach(item=>item._coverLookupDone=true);
+  const lookup=pending.map(item=>({...item,cover:""}));
+  let changed=false;
+  ensureRealCovers(lookup,()=>{
+    lookup.forEach(found=>{
+      if(found.cover){
+        const original=items.find(item=>item.id===found.id);
+        if(original&&!original.cover_url){original.cover_url=found.cover;changed=true}
+      }
+    });
+    if(changed){
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items))}catch{}
+      renderCards();
+    }
+  }).then(()=>{
+    libraryCoverLookupRunning=false;
+    if(changed)save();
+    const stillMissing=items.some(item=>!item.cover_url&&!item._coverLookupDone);
+    if(stillMissing)ensureLibraryCovers();
+  }).catch(error=>{libraryCoverLookupRunning=false;console.warn("Busca de capas da biblioteca:",error)});
+}
 function renderCards(){
+  ensureLibraryCovers();
   const list=getVisibleItems();$("title-grid").innerHTML=list.map(item=>{
     const percent=progressPercent(item),kind=item.type==="HQ"?"cover-hq":item.type==="Mangá"?"cover-manga":item.type==="Novel"?"cover-gold":"cover-anime";
     const statusClass=item.status==="Concluído"?"done":item.status==="Em andamento"?"progress":"";
@@ -485,7 +513,7 @@ async function searchCatalog(){
     renderCatalogResults(results.map(x=>({...x,shelf:x.shelf|| (type==="BL"?"BL — Boys' Love":"")})));
     if(withCovers.length)cacheCatalogCovers(withCovers);
     $("catalog-status").textContent=results.length+" título(s) encontrado(s). Verificando capas ausentes…";
-    const missing=results.filter(x=>!x.cover).slice(0,8);
+    const missing=results.filter(x=>!x.cover);
     const enriched=await ensureRealCovers(missing);
     if(sequence!==catalogSearchSequence)return;
     const enrichedWithCovers=enriched.filter(x=>!!x.cover);
