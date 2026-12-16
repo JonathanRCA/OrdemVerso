@@ -1,4 +1,8 @@
 const STORAGE_KEY = "ordemverso-library-v1";
+const THEME_KEY = "ordemverso-theme";
+function safeStorageGet(key){try{return localStorage.getItem(key)}catch(error){console.warn("Armazenamento local indisponível:",error);return null}}
+function safeStorageSet(key,value){try{localStorage.setItem(key,value);return true}catch(error){console.warn("Não foi possível salvar os dados localmente:",error);return false}}
+function safeStorageRemove(key){try{localStorage.removeItem(key)}catch(error){console.warn("Não foi possível limpar o armazenamento local:",error)}}
 const SUPABASE_URL = "https://xqnxubivpoxtcstrwxcr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_FC6W9PpIgllYL2QAw47-_w_ReKxjxOI";
 let supabase = null;
@@ -31,17 +35,35 @@ let activeView = "library";
 let quickStatus = "Todos";
 let activeGuideId = window.ORDER_GUIDES?.[0]?.id || null;
 let orderChecks = loadOrderChecks();
-function loadOrderChecks(){try{return JSON.parse(localStorage.getItem("ordemverso-order-checks")||"{}")}catch{return {}}}
-function saveOrderChecks(){localStorage.setItem("ordemverso-order-checks",JSON.stringify(orderChecks))}
+function loadOrderChecks(){try{const value=JSON.parse(safeStorageGet("ordemverso-order-checks")||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch{return {}}}
+function saveOrderChecks(){
+  safeStorageSet("ordemverso-order-checks",JSON.stringify(orderChecks));
+  if(!currentUser||!cloudReady||!supabase)return;
+  const userId=currentUser.id;
+  const rows=Object.entries(orderChecks).map(([key,completed])=>{
+    const separator=key.lastIndexOf("-");
+    const guideId=key.slice(0,separator);
+    const entryIndex=Number(key.slice(separator+1));
+    return guideId&&Number.isInteger(entryIndex)&&entryIndex>=0?{user_id:userId,guide_id:guideId,entry_index:entryIndex,completed:!!completed}:null;
+  }).filter(Boolean);
+  if(!rows.length)return;
+  cloudSaving=cloudSaving.then(async()=>{
+    const {error}=await supabase.from("guide_progress").upsert(rows,{onConflict:"user_id,guide_id,entry_index"});
+    if(error)throw error;
+  }).catch(error=>console.error("Cloud guide progress:",error));
+}
 const $ = (id) => document.getElementById(id);
-function loadItems(){try{const saved=localStorage.getItem(STORAGE_KEY);const parsed=saved?JSON.parse(saved):[];return parsed.filter(item=>!String(item.id).startsWith("seed-"))}catch{return []}}
+function loadItems(){try{const saved=safeStorageGet(STORAGE_KEY);const parsed=saved?JSON.parse(saved):[];if(!Array.isArray(parsed))return [];return parsed.filter(item=>item&&typeof item==="object"&&item.id!=null&&typeof item.title==="string"&&!String(item.id).startsWith("seed-"))}catch{return []}}
 function save(){
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
+  safeStorageSet(STORAGE_KEY,JSON.stringify(items));
   render();
   if(currentUser&&cloudReady&&supabase){
+    const userId=currentUser.id;
+    const snapshot=items.map(item=>({user_id:userId,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:Math.max(0,Number(item.progress)||0),total:Math.max(0,Number(item.total)||0),description:item.description||"",link:item.link||"",favorite:!!item.favorite,cover_url:item.cover_url||"",created:Number(item.created)||Date.now()}));
     cloudSaving=cloudSaving.then(async()=>{
-      const rows=items.map(item=>({user_id:currentUser.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,cover_url:item.cover_url||"",created:item.created||Date.now()}));
-      if(rows.length){const {error}=await supabase.from("library_items").upsert(rows,{onConflict:"user_id,client_id"});if(error)console.error("Cloud save:",error)}
+      if(!snapshot.length)return;
+      const {error}=await supabase.from("library_items").upsert(snapshot,{onConflict:"user_id,client_id"});
+      if(error)throw error;
     }).catch(error=>console.error("Cloud save:",error));
   }
 }
@@ -158,7 +180,11 @@ document.querySelectorAll(".nav-item,[data-view]").forEach(btn=>btn.addEventList
 document.querySelector(".brand")?.addEventListener("click",e=>{e.preventDefault();activeView="library";quickStatus="Todos";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view==="library"));$("status-filter").value="Todos";render();window.scrollTo({top:0,behavior:"smooth"})});
 document.querySelectorAll("[data-filter-type]").forEach(btn=>btn.addEventListener("click",()=>{$("type-filter").value=btn.dataset.filterType;activeView="library";render()}));
 $("clear-filters").addEventListener("click",()=>{$("search-input").value="";$("type-filter").value="Todos";$("status-filter").value="Todos";$("sort-filter").value="recent";quickStatus="Todos";document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));render()});
-$("theme-toggle").addEventListener("click",()=>document.body.classList.toggle("light-mode"));
+if(safeStorageGet(THEME_KEY)==="light")document.body.classList.add("light-mode");
+$("theme-toggle").addEventListener("click",()=>{
+  const isLight=document.body.classList.toggle("light-mode");
+  safeStorageSet(THEME_KEY,isLight?"light":"dark");
+});
 
 function renderOrderGuides(){
  const raw=($("order-search").value||"").toLocaleLowerCase("pt-BR").trim();
@@ -680,7 +706,7 @@ $("catalog-results").addEventListener("click",e=>{
   save();$("catalog-status").textContent="Adicionado à sua biblioteca.";
 });
 
-async function syncSignedInUser(user){
+async function performSignedInUserSync(user){
   currentUser=user;cloudReady=false;
   $("auth-label").textContent=user?user.email:"Entrar / Criar conta";
   $("auth-logout").hidden=!user;
@@ -707,16 +733,28 @@ async function syncSignedInUser(user){
   }
   orderChecks={};
   remoteChecks.forEach(row=>{orderChecks[row.guide_id+"-"+row.entry_index]=row.completed});
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
-  localStorage.setItem("ordemverso-order-checks",JSON.stringify(orderChecks));
+  safeStorageSet(STORAGE_KEY,JSON.stringify(items));
+  safeStorageSet("ordemverso-order-checks",JSON.stringify(orderChecks));
   cloudReady=true;render();
+}
+let syncingUserId=null;
+let syncingUserPromise=null;
+async function syncSignedInUser(user){
+  if(!user)return;
+  if(syncingUserId===user.id&&syncingUserPromise)return syncingUserPromise;
+  syncingUserId=user.id;
+  syncingUserPromise=performSignedInUserSync(user);
+  try{return await syncingUserPromise}
+  finally{if(syncingUserId===user.id){syncingUserId=null;syncingUserPromise=null}}
 }
 async function authAction(mode){
   const email=$("auth-email").value.trim(),password=$("auth-password").value;
   $("auth-message").textContent="Conectando ao serviço de conta...";
   try{await ensureSupabase()}catch(error){$("auth-message").textContent="A sincronização está indisponível agora. Sua biblioteca local continua funcionando.";console.error(error);return}
   $("auth-message").textContent=mode==="signup"?"Criando sua conta...":"Entrando...";
-  const result=mode==="signup"?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});
+  let result;
+  try{result=mode==="signup"?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password})}
+  catch(error){$("auth-message").textContent="Não foi possível conectar agora. Verifique sua internet e tente novamente.";console.error("Auth request:",error);return}
   if(result.error){$("auth-message").textContent=result.error.message;return}
   if(mode==="signup"&&!result.data.session){$("auth-message").textContent="Conta criada! Verifique seu e-mail para confirmar o cadastro e depois entre.";return}
   $("auth-message").textContent="Conectado!";
