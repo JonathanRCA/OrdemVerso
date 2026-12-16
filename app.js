@@ -218,6 +218,31 @@ async function loadFeaturedCatalog(){
     "The Disabled Tyrant’s Beloved Pet Fish":{cover:"https://sevenseasentertainment.com/wp-content/uploads/2023/07/disabledTyrantDN1_coverFRONT.jpg",url:"https://sevenseasentertainment.com/series/the-disabled-tyrants-beloved-pet-fish-canji-baojun-de-zhangxin-yu-chong-novel/"}
   };
   curated.forEach(item=>{const official=officialChineseCovers[item.title];if(official){item.cover=official.cover;item.url=official.url}});
+
+  // Capas verificadas no catálogo MyAnimeList (CDN oficial de imagens).
+  // Mantém as obras sem correspondência exata sem imagem, em vez de usar capas erradas.
+  const verifiedMALCovers={
+    "Frieren e a Jornada para o Além":"https://cdn.myanimelist.net/images/manga/3/232121.jpg",
+    "Real":"https://cdn.myanimelist.net/images/manga/2/115969.jpg",
+    "Blue Period":"https://cdn.myanimelist.net/images/manga/2/204827.jpg",
+    "Eyeshield 21":"https://cdn.myanimelist.net/images/manga/2/165586.jpg",
+    "Initial D":"https://cdn.myanimelist.net/images/manga/2/186990.jpg",
+    "Magi: The Labyrinth of Magic":"https://cdn.myanimelist.net/images/manga/3/282487.jpg",
+    "My Dress-Up Darling":"https://cdn.myanimelist.net/images/manga/2/215054.jpg",
+    "Yona of the Dawn":"https://cdn.myanimelist.net/images/manga/2/269202.jpg",
+    "Oshi no Ko":"https://cdn.myanimelist.net/images/manga/3/233991.jpg",
+    "Sasaki e Miyano":"https://cdn.myanimelist.net/images/manga/3/187122.jpg",
+    "Doukyusei (Classmates)":"https://cdn.myanimelist.net/images/manga/3/256467.jpg",
+    "Go for It, Nakamura-kun!!":"https://cdn.myanimelist.net/images/manga/2/196622.jpg",
+    "The Stranger by the Shore":"https://cdn.myanimelist.net/images/manga/2/134281.jpg",
+    "Frieren: Beyond Journey's End":"https://cdn.myanimelist.net/images/anime/1015/138006.jpg",
+    "Fullmetal Alchemist: Brotherhood":"https://cdn.myanimelist.net/images/anime/1208/94745.jpg",
+    "Hunter x Hunter (2011)":"https://cdn.myanimelist.net/images/anime/1337/99013.jpg",
+    "Steins;Gate":"https://cdn.myanimelist.net/images/anime/1935/127974.jpg",
+    "Vinland Saga":"https://cdn.myanimelist.net/images/anime/1500/103005.jpg"
+  };
+  curated.forEach(item=>{if(!item.cover&&verifiedMALCovers[item.title])item.cover=verifiedMALCovers[item.title]});
+
   const previousTitles=[
     ["Given","Natsuki Kizu","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["Sasaki e Miyano","Shou Harusono","Mangá","BL — Boys' Love","BL — Boys' Love"],
