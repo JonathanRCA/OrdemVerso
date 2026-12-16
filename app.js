@@ -326,13 +326,30 @@ async function loadFeaturedCatalog(){
   $("catalog-status").textContent="Catálogo ampliado: "+mangaCount+" mangás, "+novelCount+" light novels/romances e "+blCount+" títulos BL. "+coverCount+" capas disponíveis.";
 }
 async function ensureRealCovers(list,onUpdate){
-  const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   let coverCache={};try{coverCache=JSON.parse(localStorage.getItem("ordemverso-cover-cache")||"{}")}catch{}
   try{
     await ensureSupabase();
     const keys=list.map(item=>normalize(item.title)).filter(Boolean);
     if(keys.length){const {data,error}=await supabase.from("catalog_cover_cache").select("title_key,cover_url").in("title_key",keys);if(!error)(data||[]).forEach(row=>{coverCache[row.title_key]=row.cover_url})}
   }catch(error){console.warn("Cache remoto de capas indisponível:",error)}
+  const missingManga=list.filter(item=>!item.cover&&item.type==="Mangá");
+  if(missingManga.length){
+    const [popular,bl]=await Promise.allSettled([
+      catalogFetch("https://api.jikan.moe/v4/top/manga?limit=100"),
+      catalogFetch("https://api.jikan.moe/v4/manga?genres=28&limit=50&order_by=popularity&sort=asc")
+    ]);
+    const candidates=[];
+    if(popular.status==="fulfilled")candidates.push(...(popular.value.data||[]));
+    if(bl.status==="fulfilled")candidates.push(...(bl.value.data||[]));
+    for(const item of missingManga){
+      const key=normalize(item.title);
+      const match=candidates.find(entry=>[entry.title,entry.title_english,entry.title_japanese].some(name=>normalize(name)===key));
+      const image=match?.images?.jpg?.large_image_url||match?.images?.jpg?.image_url;
+      if(image){item.cover=image;coverCache[key]=image}
+    }
+    try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(coverCache))}catch{}
+  }
   list.forEach(item=>{if(!item.cover&&coverCache[normalize(item.title)])item.cover=coverCache[normalize(item.title)]});
   onUpdate?.();
   const workers=[...list].sort((a,b)=>Number(b.shelf==="BL — Boys' Love")-Number(a.shelf==="BL — Boys' Love"));let cursor=0;
@@ -381,7 +398,7 @@ async function ensureRealCovers(list,onUpdate){
   return list;
 }
 function cacheCatalogCovers(list){
-  const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   let cache={};try{cache=JSON.parse(localStorage.getItem("ordemverso-cover-cache")||"{}")}catch{}
   const rows=[];list.forEach(item=>{if(!item.cover)return;const key=normalize(item.title);cache[key]=item.cover;rows.push({title_key:key,title:item.title,cover_url:item.cover,source:item.id?.startsWith("jikan-")?"jikan":item.id?.startsWith("google-")?"google-books":"catalog"})});
   try{localStorage.setItem("ordemverso-cover-cache",JSON.stringify(cache))}catch{}
@@ -477,8 +494,8 @@ async function searchCatalog(){
       const data=await catalogFetch("https://api.jikan.moe/v4/manga?genres=28&q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
       if(sequence!==catalogSearchSequence)return;
       results=(data.data||[]).map(m=>({id:"jikan-bl-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"BL — Boys' Love"})).filter(x=>x.title);
-      const normalizedQuery=query.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
-      results=results.filter(x=>x.title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().includes(normalizedQuery)||normalizedQuery.split(" ").some(word=>word.length>2&&x.title.toLowerCase().includes(word)));
+      const normalizedQuery=query.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      results=results.filter(x=>x.title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes(normalizedQuery)||normalizedQuery.split(" ").some(word=>word.length>2&&x.title.toLowerCase().includes(word)));
     }else if(type==="Mangá"){
       if(byAuthor){
         const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=3");
@@ -487,7 +504,7 @@ async function searchCatalog(){
         const batches=await Promise.all(matches.map(person=>catalogFetch("https://api.jikan.moe/v4/people/"+person.mal_id+"/manga").catch(()=>({data:[]}))));
         batches.forEach((batch,index)=>(batch.data||[]).forEach(entry=>{const m=entry.manga||entry;if(m.mal_id)results.push({id:"jikan-"+m.mal_id,title:m.title||"Sem título",author:matches[index].name,type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""})}));
       }else{
-        const normalizeTitle=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+        const normalizeTitle=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
         const jikanSearch=catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(query)+"&limit=15&order_by=popularity&sort=asc").then(data=>(data.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""})).filter(x=>x.title));
         const openLibrarySearch=catalogFetch("https://openlibrary.org/search.json?title="+encodeURIComponent(query)+"&subject=manga&limit=15&fields=key,title,author_name,first_publish_year,cover_i").then(data=>(data.docs||[]).filter(b=>b.title).map(b=>({id:"openlibrary-manga-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"Mangá",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library."})));
         const candidates=await Promise.any([jikanSearch,openLibrarySearch]);
