@@ -252,3 +252,90 @@ footer{margin-top:60px;padding-top:25px}
  .catalog-card h3{font-size:12px}
  .catalog-card-actions button{font-size:9px;padding:8px 5px}
 }
+
+
+/* ORDEMVERSO — identidade minimalista editorial / pedra + verde */
+:root{
+ color-scheme:light;
+ --bg:#f4f3ef;--panel:#ffffff;--panel2:#eeede7;--line:#e1dfd6;
+ --text:#20241f;--muted:#74796f;--purple:#426b55;--purple2:#315541;
+ --green:#568368;--orange:#b77a43;--blue:#64808b;
+ --ov-ink:#20241f;--ov-paper:#f4f3ef;--ov-surface:#fff;--ov-sage:#426b55;--ov-sage-soft:#e8eee8;
+}
+body{background:var(--ov-paper);color:var(--ov-ink)}
+.sidebar{background:#fbfaf7;border-right:1px solid #e4e1d9}
+.brand{color:#252a25}.brand-light{color:#82877d}
+.brand-mark{background:#426b55;box-shadow:none;border-radius:9px}
+.side-label,.eyebrow{color:#858a80}
+.nav-item{color:#62695f}
+.nav-item.active,.nav-item:hover{background:#e8eee8;color:#315541}
+.collection-links button{color:#62695f}
+.collection-links button:hover{background:#f0f1eb}
+.dot.purple,.dot.pink,.dot.blue{background:#72927d}
+.mini-card{background:#edf1eb;border:1px solid #dce5dc;color:#26372b}
+.mini-icon,.mini-card button{color:#426b55}
+.mini-card p{color:#69746a}
+.profile{border-color:#e4e1d9}
+.avatar{background:#dce8dc;color:#315541}
+.main{color:var(--ov-ink)}
+.topbar{border-color:#e1dfd6}
+.breadcrumb strong{color:#29332b}
+.local-pill{color:#667166}
+.local-pill i{background:#5b8968}
+.icon-button,.close-button{border-color:#deded5;color:#586258}
+.add-button{background:#426b55;color:white;box-shadow:none;border-radius:9px}
+.add-button:hover{background:#315541;filter:none;transform:translateY(-1px)}
+.welcome{background:#e8eee8;border:1px solid #d9e2d8;color:#24352a;box-shadow:none}
+.eyebrow{color:#53745d}
+.eyebrow span{background:#5d8767}
+.welcome h1{color:#26342a}
+.welcome h1 em{color:#426b55}
+.welcome p{color:#657367}
+.orbit{border-color:#79947c66}
+.art-core{background:#426b55;box-shadow:none}
+.spark{color:#62846a}
+.stat-card,.title-card,.interest-panel,.order-detail,.order-guide-list{background:#fff;border:1px solid #e5e3dc;box-shadow:0 2px 8px #20241f08}
+.stat-card strong{color:#26342a}
+.stat-card small{color:#7a8076}
+.stat-icon.violet,.stat-icon.green,.stat-icon.orange,.stat-icon.blue{background:#edf1eb;color:#426b55}
+.section-heading h2,.catalog-heading h2{color:#252a25}
+.search-box,.toolbar select,.catalog-toolbar select,.catalog-toolbar input{background:#fff;border:1px solid #deded6;color:#252a25}
+.search-box input,.catalog-toolbar input{color:#252a25}
+.search-box:focus-within{border-color:#72917a;box-shadow:0 0 0 3px #426b5517}
+.catalog-status{color:#55745c}
+.catalog-shelf-title{color:#344a38;border-color:#deded6}
+.catalog-card{background:#fff;border:1px solid #e3e1d9;box-shadow:0 2px 8px #20241f08}
+.catalog-card:hover{border-color:#b6c8b7;box-shadow:0 8px 22px #20241f0c}
+.catalog-cover{background:#eceee8}
+.catalog-card h3{color:#252a25}
+.catalog-card p{color:#777d73}
+.catalog-type{color:#55745c}
+.detail-button{background:#f0f2ed;border:1px solid #dfe5dc;color:#365940}
+.detail-button:hover{background:#e5ece4;border-color:#b8cbb8}
+.work-hero,.work-info-block,.work-fact{background:#fff;border:1px solid #e4e2db;box-shadow:0 2px 12px #20241f08}
+.work-hero{background:linear-gradient(135deg,#edf1eb,#fff 68%);border-color:#dfe6dc}
+.work-kicker{background:#e5eee5;border-color:#d3e0d2;color:#3d6348}
+.work-heading h2,.work-info-block h3{color:#253329}
+.work-byline,.work-info-block p,.work-volume-list{color:#687267}
+.work-meta span{background:#f2f3ef;border-color:#e2e5dd;color:#606b60}
+.work-fact span,.work-extra-list span{color:#7b8379}
+.work-fact b,.work-extra-list b{color:#344137}
+.work-source-link{color:#426b55}
+.work-note{color:#7b8278}
+.work-back{background:#fff;border-color:#e1e2d9;color:#426b55}
+input,select,textarea{color:#252a25}
+dialog{background:#fff;color:#252a25;border:1px solid #e2e1da}
+dialog label{color:#50594f}
+dialog input,dialog select,dialog textarea{background:#f8f8f5;border:1px solid #deded6;color:#252a25}
+.cancel-button{background:#f0f1ec;color:#566154;border:1px solid #deded6}
+.mobile-nav{background:#fbfaf7;border-top:1px solid #e1dfd6}
+.mobile-nav .nav-item{color:#70766c}
+.mobile-nav .nav-item.active{background:#e8eee8;color:#315541}
+footer{color:#7c8278;border-color:#e3e1d9}
+::selection{background:#dce8dc;color:#24382a}
+@media(max-width:620px){
+ .topbar{background:#f4f3ef;border-bottom:1px solid #e1dfd6}
+ .welcome{background:#e8eee8}
+ .catalog-card{background:#fff;border:1px solid #e4e2db}
+ .work-hero{background:linear-gradient(145deg,#edf1eb,#fff)}
+}
