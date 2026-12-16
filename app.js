@@ -11,7 +11,7 @@ const starterItems = [
 ];
 let items = loadItems();
 let activeView = "library";
-let quickStatus = "Todos";
+let quickStatus = "Todos";\nlet activeGuideId = window.ORDER_GUIDES?.[0]?.id || null;\nconst orderChecks = loadOrderChecks();\nfunction loadOrderChecks(){try{return JSON.parse(localStorage.getItem("ordemverso-order-checks")||"{}")}catch{return {}}}\nfunction saveOrderChecks(){localStorage.setItem("ordemverso-order-checks",JSON.stringify(orderChecks))}
 const $ = (id) => document.getElementById(id);
 function loadItems(){try{const saved=localStorage.getItem(STORAGE_KEY);return saved?JSON.parse(saved):starterItems.slice()}catch{return starterItems.slice()}}
 function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(items));render()}
@@ -84,7 +84,7 @@ $("title-grid").addEventListener("click",e=>{
 $("search-input").addEventListener("input",renderCards);
 ["type-filter","status-filter","sort-filter"].forEach(id=>$(id).addEventListener("change",renderCards));
 document.querySelectorAll(".chip").forEach(chip=>chip.addEventListener("click",()=>{quickStatus=chip.dataset.status;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c===chip));$("status-filter").value="Todos";renderCards()}));
-document.querySelectorAll(".nav-item").forEach(btn=>btn.addEventListener("click",()=>{activeView=btn.dataset.view;quickStatus="Todos";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));$("status-filter").value="Todos";render()}));
+document.querySelectorAll(".nav-item,[data-view]").forEach(btn=>btn.addEventListener("click",()=>{activeView=btn.dataset.view;quickStatus="Todos";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===activeView));document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));$("status-filter").value="Todos";render()}));
 document.querySelectorAll("[data-filter-type]").forEach(btn=>btn.addEventListener("click",()=>{$("type-filter").value=btn.dataset.filterType;activeView="library";render()}));
 $("clear-filters").addEventListener("click",()=>{$("search-input").value="";$("type-filter").value="Todos";$("status-filter").value="Todos";$("sort-filter").value="recent";quickStatus="Todos";document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));render()});
 $("theme-toggle").addEventListener("click",()=>document.body.classList.toggle("light-mode"));
