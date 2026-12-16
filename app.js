@@ -197,25 +197,42 @@ async function loadFeaturedCatalog(){
     comics=(comicsResult.value.docs||[]).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"HQs e graphic novels"}));
   }
   const dynamic=[...groupVolumes(manga),...comics];
-  const list=dynamic.length?dynamic:featuredFallback;
+  const list=await ensureRealCovers(dynamic.length?dynamic:featuredFallback);
   renderCatalogResults(list);
   $("catalog-status").textContent=dynamic.length?"Sugestões atualizadas: "+manga.length+" mangás e "+comics.length+" HQs.":"Mostrando seleção inicial. A fonte externa está indisponível no momento; use a busca para tentar novamente.";
 }
+async function ensureRealCovers(list){
+  const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  await Promise.all(list.filter(item=>!item.cover).map(async item=>{
+    try{
+      const q="intitle:"+item.title+(item.author?" inauthor:"+item.author.split(",")[0]:"");
+      const data=await catalogFetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q)+"&maxResults=5&printType=books");
+      const target=normalize(item.title);
+      const matches=(data.items||[]).map(entry=>{
+        const info=entry.volumeInfo||{},title=normalize(info.title);
+        return {score:title===target?3:(title.includes(target)||target.includes(title)?2:0),image:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||""};
+      }).filter(x=>x.score>0&&x.image).sort((a,b)=>b.score-a.score);
+      if(matches[0])item.cover=matches[0].image.replace(/^http:/,"https:");
+    }catch(error){console.warn("Busca de capa:",item.title,error)}
+  }));
+  return list.filter(item=>!!item.cover);
+}
 function renderCatalogResults(list){
+  list=list.filter(x=>!!x.cover);
   catalogItems=list;
   let lastShelf="";
   const cards=list.map((x,i)=>{
     const heading=x.shelf&&x.shelf!==lastShelf?'<h3 class="catalog-shelf-title">'+escapeHTML(x.shelf)+'</h3>':"";
     lastShelf=x.shelf||lastShelf;
     return heading+`<article class="catalog-card">
-    <div class="catalog-cover">${x.cover?'<img src="'+escapeHTML(x.cover)+'" alt="Capa de '+escapeHTML(x.title)+'" loading="lazy" referrerpolicy="no-referrer">':'<span class="cover-placeholder"><b>'+escapeHTML(x.title.split(/\\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())+'</b><small>'+escapeHTML(x.type)+'</small></span>'}</div>
+    <div class="catalog-cover"><img src="${escapeHTML(x.cover)}" alt="Capa de ${escapeHTML(x.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.catalog-card')?.remove()"></div>
     <div class="catalog-card-body"><span class="catalog-type">${escapeHTML(x.type)} · ${escapeHTML(x.year||"Ano não informado")}</span>
     <h3>${escapeHTML(x.title)}</h3><p>${escapeHTML(x.author||"Autor não informado")}</p>
     ${x.volumes?.length?'<details class="volume-details"><summary>'+x.volumes.length+' volumes/edições encontrados</summary><ol>'+x.volumes.map(v=>'<li>'+escapeHTML(v.title)+'</li>').join("")+'</ol></details>':""}
     <button class="add-button" data-catalog-add="${i}">＋ ${x.volumes?.length?"Adicionar coleção":"Adicionar à biblioteca"}</button>
     ${x.url?'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`;
   }).join("");
-  $("catalog-results").innerHTML=cards||'<div class="catalog-empty">Nenhum resultado encontrado. Tente outro nome ou autor.</div>';
+  $("catalog-results").innerHTML=cards||'<div class="catalog-empty">Não encontramos uma capa real para estes títulos nesta fonte. Tente outra busca.</div>';
 }
 function groupVolumes(results){
   const groups=new Map();
@@ -299,8 +316,9 @@ async function searchCatalog(){
     }
     const seen=new Set();results=results.filter(x=>{const k=x.id||x.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,60);
     if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
+    results=await ensureRealCovers(results);
     renderCatalogResults(results.map(x=>({...x,shelf:""})));
-    $("catalog-status").textContent=results.length+" resultado(s). Os registros e capas são fornecidos pelas fontes externas.";
+    $("catalog-status").textContent=results.length+" resultado(s) com capa real encontrada.";
   }catch(error){
     $("catalog-status").textContent="Não foi possível consultar o catálogo agora. "+error.message;
     $("catalog-results").innerHTML='<div class="catalog-empty">Tente novamente em instantes.</div>';
