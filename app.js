@@ -281,11 +281,12 @@ async function loadFeaturedCatalog(){
   const warmItems=list.filter(item=>item.type==="Mangá"||item.type==="Anime").map(item=>({title:item.title,type:item.type}));
   const finishCoverLoad=async()=>{
     await loadCatalogCoverCache(list);
-    if(activeView==="discover")renderCatalogResults(list);
-    const enriched=await ensureRealCovers(list,()=>{if(activeView==="discover")renderCatalogResults(list)});
+    if(activeView==="discover")updateCatalogCoverImages(catalogItems);
+    const enriched=await ensureRealCovers(list,()=>{if(activeView==="discover")updateCatalogCoverImages(catalogItems)});
     if(activeView!=="discover")return;
-    renderCatalogResults(enriched);
-    $("catalog-status").textContent="Catálogo pronto: "+mangaCount+" mangás, "+animeCount+" animes, "+blCount+" BLs e "+chineseCount+" novels chinesas. "+enriched.filter(x=>x.cover).length+" capas encontradas.";
+    updateCatalogCoverImages(catalogItems);
+    const showingAll=catalogItems.length===list.length&&catalogItems.every((item,index)=>item.id===list[index]?.id);
+    if(showingAll)$("catalog-status").textContent="Catálogo pronto: "+mangaCount+" mangás, "+animeCount+" animes, "+blCount+" BLs e "+chineseCount+" novels chinesas. "+enriched.filter(x=>x.cover).length+" capas encontradas.";
   };
   catalogCacheRequest({action:"warm",items:warmItems}).then(finishCoverLoad).catch(error=>{
     console.warn("Pré-carregamento de capas:",error);
@@ -483,7 +484,7 @@ async function searchCatalog(){
     found.forEach(item=>{if(!item.cover&&localCache[norm(item.title)])item.cover=localCache[norm(item.title)]});
     renderCatalogResults(found);
     await loadCatalogCoverCache(found);
-    renderCatalogResults(found);
+    updateCatalogCoverImages(found);
     const label=type==="BL"?"BLs":type==="Novel chinesa"?"novels chinesas":type==="Anime"?"animes":type==="HQ"?"HQs":type==="Mangá"?"mangás":"light novels e romances";
     $("catalog-status").textContent=found.length+" "+label+" disponíveis. Escolha uma obra para ver mais.";
     return;
