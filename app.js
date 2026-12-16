@@ -206,6 +206,55 @@ const featuredFallback=[
 async function loadFeaturedCatalog(){
   featuredLoaded=true;
   const curated=[["Frieren e a Jornada para o Além","Kanehito Yamada","Mangá","Fantasia"],["Dandadan","Yukinobu Tatsu","Mangá","Ação e comédia"],["Sakamoto Days","Yuto Suzuki","Mangá","Ação e comédia"],["Blue Lock","Muneyuki Kaneshiro","Mangá","Esportes"],["Spy x Family","Tatsuya Endo","Mangá","Comédia"],["Kaiju No. 8","Naoya Matsumoto","Mangá","Ação"],["Chainsaw Man","Tatsuki Fujimoto","Mangá","Ação"],["Jujutsu Kaisen","Gege Akutami","Mangá","Ação"],["Tokyo Ghoul","Sui Ishida","Mangá","Terror e fantasia"],["Monster","Naoki Urasawa","Mangá","Suspense"],["One Piece","Eiichiro Oda","Mangá","Aventura"],["Naruto","Masashi Kishimoto","Mangá","Aventura"],["Berserk","Kentaro Miura","Mangá","Fantasia sombria"],["Akira","Katsuhiro Otomo","Mangá","Ficção científica"],["Fumando Atrás do Supermercado com Você","Jinushi","Mangá","Slice of life e romance"],["Ten Count","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hitorijime My Hero","Memeco Arii","Mangá","BL — Boys' Love","BL — Boys' Love"],["Sekaiichi Hatsukoi","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],["Junjou Romantica","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],["Love Stage!!","Eiki Eiki e Taishi Zaou","Mangá","BL — Boys' Love","BL — Boys' Love"],["Yuri on Ice","Mitsurou Kubo","Mangá","BL — Boys' Love","BL — Boys' Love"],["Haru wo Daiteita","Youka Nitta","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hana no Miyako de","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Escape Journey","Ogeretsu Tanaka","Mangá","BL — Boys' Love","BL — Boys' Love"],["Pink Heart Jam","Shikke","Mangá","BL — Boys' Love","BL — Boys' Love"],["Therapy Game","Meguru Hinohara","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Yakuza’s Bias","Teki Yatsuda","Mangá","BL — Boys' Love","BL — Boys' Love"],["Fangs","Billy Balibally","Mangá","BL — Boys' Love","BL — Boys' Love"],["Coyote","Ranmaru Zariya","Mangá","BL — Boys' Love","BL — Boys' Love"],["Twittering Birds Never Fly","Kou Yoneda","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Cornered Mouse Dreams of Cheese","Setona Mizushiro","Mangá","BL — Boys' Love","BL — Boys' Love"],["Dakaichi","Hashigo Sakurabi","Mangá","BL — Boys' Love","BL — Boys' Love"],["Ameiro Paradox","Isaku Natsume","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hidamari ga Kikoeru","Yuki Fumino","Mangá","BL — Boys' Love","BL — Boys' Love"],["Megumi and Tsugumi","Manno","Mangá","BL — Boys' Love","BL — Boys' Love"],["Kieta Hatsukoi","Wataru Hinekure","Mangá","BL — Boys' Love","BL — Boys' Love"],["The End of the World, With You","Maki Marukido","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Other World's Books Depend on the Bean Counter","Kazuki Irodori","Mangá","BL — Boys' Love","BL — Boys' Love"],["Kiss Me, Liar","ZIG","Mangá","BL — Boys' Love","BL — Boys' Love"],["Our Not-So-Lonely Planet Travel Guide","Mone Sorai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Dorohedoro","Q Hayashida","Mangá","Mangá para descobrir"],["Golden Kamuy","Satoru Noda","Mangá","Mangá para descobrir"],["Real","Takehiko Inoue","Mangá","Mangá para descobrir"],["The Climber","Shinichi Sakamoto","Mangá","Mangá para descobrir"],["Land of the Lustrous","Haruko Ichikawa","Mangá","Mangá para descobrir"],["Witch Hat Atelier","Kamome Shirahama","Mangá","Mangá para descobrir"],["Delicious in Dungeon","Ryoko Kui","Mangá","Mangá para descobrir"],["The Ancient Magus' Bride","Kore Yamazaki","Mangá","Mangá para descobrir"],["Blue Period","Tsubasa Yamaguchi","Mangá","Mangá para descobrir"],["Fire Punch","Tatsuki Fujimoto","Mangá","Mangá para descobrir"],["Ajin: Demi-Human","Gamon Sakurai","Mangá","Mangá para descobrir"],["The Girl from the Other Side","Nagabe","Mangá","Mangá para descobrir"],["Yotsuba&!","Kiyohiko Azuma","Mangá","Mangá para descobrir"],["Barakamon","Satsuki Yoshino","Mangá","Mangá para descobrir"],["The Case Study of Vanitas","Jun Mochizuki","Mangá","Mangá para descobrir"],["Black Clover","Yuki Tabata","Mangá","Mangá para descobrir"],["World Trigger","Daisuke Ashihara","Mangá","Mangá para descobrir"],["Eyeshield 21","Riichiro Inagaki","Mangá","Mangá para descobrir"],["Initial D","Shuichi Shigeno","Mangá","Mangá para descobrir"],["Magi: The Labyrinth of Magic","Shinobu Ohtaka","Mangá","Mangá para descobrir"],["Frieren: Beyond Journey's End","Madhouse","Anime","Anime para descobrir"],["Fullmetal Alchemist: Brotherhood","Bones","Anime","Anime para descobrir"],["Hunter x Hunter (2011)","Madhouse","Anime","Anime para descobrir"],["Mob Psycho 100","Bones","Anime","Anime para descobrir"],["Steins;Gate","White Fox","Anime","Anime para descobrir"],["Vinland Saga","Wit Studio / MAPPA","Anime","Anime para descobrir"],["Cowboy Bebop","Sunrise","Anime","Anime para descobrir"],["Monster","Madhouse","Anime","Anime para descobrir"],["Haikyuu!!","Production I.G","Anime","Anime para descobrir"],["Attack on Titan","Wit Studio / MAPPA","Anime","Anime para descobrir"],["Violet Evergarden","Kyoto Animation","Anime","Anime para descobrir"],["A Place Further than the Universe","Madhouse","Anime","Anime para descobrir"],["The Apothecary Diaries","TOHO animation","Anime","Anime para descobrir"],["Bocchi the Rock!","CloverWorks","Anime","Anime para descobrir"],["Odd Taxi","OLM","Anime","Anime para descobrir"],["Made in Abyss","Kinema Citrus","Anime","Anime para descobrir"],["Psycho-Pass","Production I.G","Anime","Anime para descobrir"],["Samurai Champloo","Manglobe","Anime","Anime para descobrir"],["Mushishi","Artland","Anime","Anime para descobrir"],["Kaguya-sama: Love Is War","A-1 Pictures","Anime","Anime para descobrir"],["Mo Dao Zu Shi (Grandmaster of Demonic Cultivation)","Mo Xiang Tong Xiu","Novel chinesa","Xianxia, fantasia e mistério","Novels chinesas"]].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:entry[2]==="Anime"?"https://myanimelist.net/search/all?q="+encodeURIComponent(entry[0]):"https://www.google.com/search?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Anime"?"Animes para descobrir":entry[2]==="Mangá"?"Mangás para descobrir":entry[2]==="Novel chinesa"?"Novels chinesas":"HQs e graphic novels")}));
+  const previousTitles=[
+    ["Given","Natsuki Kizu","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Sasaki e Miyano","Shou Harusono","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Doukyusei (Classmates)","Asumiko Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Cherry Magic!","Yuu Toyota","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["My Love Mix-Up!","Wataru Hinekure e Aruko","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Twilight Out of Focus","Jyanome","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["I Cannot Reach You","Mika","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Go for It, Nakamura-kun!!","Syundei","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Our Dining Table","Mita Ori","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Two Lions","Nagisa Furuya","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Seven Days","Venio Tachibana e Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Stranger by the Shore","Kanna Kii","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Restart After Coming Back Home","Cocomi","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["Blue Sky Complex","Kei Ichikawa","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Night Beyond the Tricornered Window","Tomoko Yamashita","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["No. 6","Atsuko Asano e Hinoki Kino","Mangá","BL — Boys' Love","BL — Boys' Love"],
+    ["The Summer Hikaru Died","Mokumokuren","Mangá","BL — Boys' Love e terror","BL — Boys' Love"],
+    ["The Promised Neverland","Kaiu Shirai","Mangá","Suspense"],
+    ["Haikyuu!!","Haruichi Furudate","Mangá","Esportes"],
+    ["Slam Dunk","Takehiko Inoue","Mangá","Esportes"],
+    ["Kaguya-sama: Love Is War","Aka Akasaka","Mangá","Romance e comédia"],
+    ["Horimiya","HERO e Daisuke Hagiwara","Mangá","Romance"],
+    ["Ao Haru Ride","Io Sakisaka","Mangá","Romance"],
+    ["A Sign of Affection","suu Morishita","Mangá","Romance"],
+    ["My Dress-Up Darling","Shinichi Fukuda","Mangá","Romance"],
+    ["Wotakoi: Love Is Hard for Otaku","Fujita","Mangá","Romance e comédia"],
+    ["Yona of the Dawn","Mizuho Kusanagi","Mangá","Fantasia e romance"],
+    ["Nana","Ai Yazawa","Mangá","Drama e romance"],
+    ["Skip and Loafer","Misaki Takamatsu","Mangá","Slice of life"],
+    ["The Apothecary Diaries","Natsu Hyuuga","Mangá","Mistério"],
+    ["Oshi no Ko","Aka Akasaka e Mengo Yokoyari","Mangá","Drama"],
+    ["Mob Psycho 100","ONE","Mangá","Ação e comédia"],
+    ["One-Punch Man","ONE e Yusuke Murata","Mangá","Ação e comédia"],
+    ["Dr. Stone","Riichiro Inagaki e Boichi","Mangá","Aventura e ciência"],
+    ["Made in Abyss","Akihito Tsukushi","Mangá","Aventura"],
+    ["Vagabond","Takehiko Inoue","Mangá","Drama histórico"],
+    ["Kingdom","Yasuhisa Hara","Mangá","Histórico e ação"],
+    ["Re:Zero","Tappei Nagatsuki","Novel","Fantasia"],
+    ["Mushoku Tensei","Rifujin na Magonote","Novel","Fantasia"],
+    ["Overlord","Kugane Maruyama","Novel","Fantasia sombria"],
+    ["Classroom of the Elite","Shogo Kinugasa","Novel","Drama e suspense"],
+    ["Spice and Wolf","Isuna Hasekura","Novel","Fantasia e aventura"],
+    ["No Game No Life","Yuu Kamiya","Novel","Fantasia"],
+    ["The Rising of the Shield Hero","Aneko Yusagi","Novel","Fantasia"],
+    ["Ascendance of a Bookworm","Miya Kazuki","Novel","Fantasia"]
+  ].map((entry,i)=>({id:"previous-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://www.google.com/search?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Novel"?"Light novels e romances":"Mangás para descobrir")}));
+  const present=new Set(curated.map(item=>item.title.toLowerCase()));
+  previousTitles.forEach(item=>{if(!present.has(item.title.toLowerCase()))curated.push(item)});
   const list=[...featuredFallback.filter(x=>x.type==="HQ"),...curated];
   allCatalogItems=list;
   const mangaCount=curated.filter(x=>x.type==="Mangá"&&x.shelf!=="BL — Boys' Love").length;
