@@ -151,21 +151,50 @@ $("order-search").addEventListener("input",()=>{renderOrderGuides();renderOrderD
 
 
 let catalogItems=[];
+let featuredLoaded=false;
 function renderCatalogMessage(){
-  if(!$("catalog-results").dataset.rendered){
-    $("catalog-results").innerHTML='<div class="catalog-empty">Pesquise por título ou autor para encontrar obras e capas.</div>';
-    $("catalog-results").dataset.rendered="1";
+  if(!featuredLoaded){
+    $("catalog-results").innerHTML='<div class="catalog-loading">Carregando sugestões de mangás e HQs para você explorar…</div>';
+    loadFeaturedCatalog();
   }
+}
+async function loadFeaturedCatalog(){
+  featuredLoaded=true;
+  const [mangaResult,comicsResult]=await Promise.allSettled([
+    catalogFetch("https://api.jikan.moe/v4/top/manga?limit=12"),
+    catalogFetch("https://openlibrary.org/search.json?subject=graphic+novels&limit=12&fields=key,title,author_name,first_publish_year,cover_i")
+  ]);
+  let manga=[],comics=[];
+  if(mangaResult.status==="fulfilled"){
+    manga=(mangaResult.value.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"Mangás populares"}));
+  }else{
+    try{
+      const fallback=await catalogFetch("https://openlibrary.org/search.json?subject=manga&limit=12&fields=key,title,author_name,first_publish_year,cover_i");
+      manga=(fallback.docs||[]).map(b=>({id:"openlibrary-manga-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"Mangá",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"Mangás para descobrir"}));
+    }catch{}
+  }
+  if(comicsResult.status==="fulfilled"){
+    comics=(comicsResult.value.docs||[]).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"HQs e graphic novels"}));
+  }
+  const all=[...groupVolumes(manga),...comics];
+  renderCatalogResults(all);
+  $("catalog-status").textContent=all.length?"Sugestões para explorar: "+manga.length+" mangás e "+comics.length+" HQs. Os resultados variam conforme as fontes externas.":"Não foi possível carregar as sugestões agora. Você ainda pode pesquisar pelo nome de uma obra.";
 }
 function renderCatalogResults(list){
   catalogItems=list;
-  $("catalog-results").innerHTML=list.length?list.map((x,i)=>`<article class="catalog-card">
+  let lastShelf="";
+  const cards=list.map((x,i)=>{
+    const heading=x.shelf&&x.shelf!==lastShelf?'<h3 class="catalog-shelf-title">'+escapeHTML(x.shelf)+'</h3>':"";
+    lastShelf=x.shelf||lastShelf;
+    return heading+`<article class="catalog-card">
     <div class="catalog-cover">${x.cover?'<img src="'+escapeHTML(x.cover)+'" alt="Capa de '+escapeHTML(x.title)+'" loading="lazy" referrerpolicy="no-referrer">':'<span>CAPA<br>INDISPONÍVEL</span>'}</div>
     <div class="catalog-card-body"><span class="catalog-type">${escapeHTML(x.type)} · ${escapeHTML(x.year||"Ano não informado")}</span>
     <h3>${escapeHTML(x.title)}</h3><p>${escapeHTML(x.author||"Autor não informado")}</p>
     ${x.volumes?.length?'<details class="volume-details"><summary>'+x.volumes.length+' volumes/edições encontrados</summary><ol>'+x.volumes.map(v=>'<li>'+escapeHTML(v.title)+'</li>').join("")+'</ol></details>':""}
     <button class="add-button" data-catalog-add="${i}">＋ ${x.volumes?.length?"Adicionar coleção":"Adicionar à biblioteca"}</button>
-    ${x.url?'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`).join(""):'<div class="catalog-empty">Nenhum resultado encontrado. Tente outro nome ou autor.</div>';
+    ${x.url?'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`;
+  }).join("");
+  $("catalog-results").innerHTML=cards||'<div class="catalog-empty">Nenhum resultado encontrado. Tente outro nome ou autor.</div>';
 }
 function groupVolumes(results){
   const groups=new Map();
@@ -249,7 +278,7 @@ async function searchCatalog(){
     }
     const seen=new Set();results=results.filter(x=>{const k=x.id||x.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,60);
     if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
-    renderCatalogResults(results);
+    renderCatalogResults(results.map(x=>({...x,shelf:""})));
     $("catalog-status").textContent=results.length+" resultado(s). Os registros e capas são fornecidos pelas fontes externas.";
   }catch(error){
     $("catalog-status").textContent="Não foi possível consultar o catálogo agora. "+error.message;
