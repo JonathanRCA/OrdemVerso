@@ -339,3 +339,96 @@ footer{color:#7c8278;border-color:#e3e1d9}
  .catalog-card{background:#fff;border:1px solid #e4e2db}
  .work-hero{background:linear-gradient(145deg,#edf1eb,#fff)}
 }
+
+
+/* ORDEMVERSO — Dark theme: midnight graphite + muted jade */
+:root{
+ color-scheme:dark;
+ --bg:#11151b;
+ --panel:#191f27;
+ --panel2:#202833;
+ --line:#303b47;
+ --text:#e8edf2;
+ --muted:#aab4c0;
+ --purple:#86c8b2;
+ --purple2:#6eae99;
+ --green:#86c8b2;
+ --orange:#d5a66b;
+ --blue:#91b6cf;
+ --ov-ink:#e8edf2;--ov-paper:#11151b;--ov-surface:#191f27;
+}
+html,body{background:#11151b!important;color:#e8edf2!important;color-scheme:dark}
+body{background:radial-gradient(ellipse at 78% -20%,#1b302f 0,transparent 35%),#11151b!important}
+.sidebar{background:#141a21!important;border-right:1px solid #29333e!important}
+.brand{color:#edf2f5!important}.brand-light{color:#91a09f!important}
+.brand-mark{background:#426f64!important;color:#f3f7f5!important}
+.side-label,.eyebrow{color:#9aa8b2!important}
+.nav-item{color:#aab4c0!important}
+.nav-item.active,.nav-item:hover{background:#24342f!important;color:#a3d8c4!important}
+.collection-links button{color:#aab4c0!important}
+.collection-links button:hover{background:#202b31!important}
+.dot.purple,.dot.pink,.dot.blue{background:#86c8b2!important}
+.mini-card{background:#202b31!important;border:1px solid #34434a!important;color:#e2ece8!important}
+.mini-icon,.mini-card button{color:#9bd3bd!important}
+.mini-card p{color:#aab8b5!important}
+.profile{border-color:#303b47!important}
+.avatar{background:#2b403a!important;color:#b4e2d0!important}
+.main{color:#e8edf2!important}
+.topbar{background:#11151beF!important;border-color:#303b47!important}
+.breadcrumb,.breadcrumb strong{color:#e0e7ed!important}
+.local-pill{color:#aab4c0!important}
+.local-pill i{background:#86c8b2!important}
+.icon-button,.close-button{background:#191f27!important;border-color:#3a4652!important;color:#dce5eb!important}
+.add-button{background:#426f64!important;color:#fff!important;border:1px solid #5c897c!important;box-shadow:none!important;border-radius:10px}
+.add-button:hover{background:#527f73!important;filter:none!important}
+.welcome{background:linear-gradient(130deg,#1b292b,#1b232b 65%,#202833)!important;border:1px solid #34464a!important;color:#e8edf2!important;box-shadow:none!important}
+.eyebrow{color:#9bd3bd!important}.eyebrow span{background:#86c8b2!important}
+.welcome h1{color:#edf2f5!important}.welcome h1 em{color:#9bd3bd!important}
+.welcome p{color:#b3c0c7!important}
+.orbit{border-color:#86c8b244!important}.art-core{background:#426f64!important;box-shadow:none!important}.spark{color:#9bd3bd!important}
+.stat-card,.title-card,.interest-panel,.order-detail,.order-guide-list{background:#191f27!important;border:1px solid #303b47!important;box-shadow:none!important;color:#e8edf2!important}
+.stat-card strong{color:#e8edf2!important}.stat-card small{color:#aab4c0!important}
+.stat-icon.violet,.stat-icon.green,.stat-icon.orange,.stat-icon.blue{background:#25352f!important;color:#9bd3bd!important}
+.section-heading h2,.catalog-heading h2{color:#e8edf2!important}
+.section-heading p,.catalog-heading p{color:#aab4c0!important}
+.search-box,.toolbar select,.catalog-toolbar select,.catalog-toolbar input,.search-box input{background:#191f27!important;border:1px solid #3a4652!important;color:#e8edf2!important}
+.search-box input::placeholder,.catalog-toolbar input::placeholder{color:#8f9ba8!important}
+.search-box:focus-within{border-color:#86c8b2!important;box-shadow:0 0 0 3px #86c8b21b!important}
+.catalog-status{color:#9bd3bd!important}
+.catalog-shelf-title{color:#dce8e3!important;border-color:#303b47!important}
+.catalog-card{background:#191f27!important;border:1px solid #303b47!important;box-shadow:none!important;color:#e8edf2!important}
+.catalog-card:hover{border-color:#557d70!important;box-shadow:0 8px 24px #0003!important}
+.catalog-cover{background:#202833!important}
+.catalog-card h3{color:#edf2f5!important}.catalog-card p{color:#aab4c0!important}
+.catalog-type{color:#9bd3bd!important}
+.detail-button{background:#202b31!important;border:1px solid #3b514c!important;color:#b4e2d0!important}
+.detail-button:hover{background:#293a35!important;border-color:#628b7c!important}
+.catalog-card a{color:#9bd3bd!important}
+.work-hero,.work-info-block,.work-fact{background:#191f27!important;border:1px solid #303b47!important;box-shadow:none!important;color:#e8edf2!important}
+.work-hero{background:linear-gradient(135deg,#1b292b,#191f27 72%)!important;border-color:#34464a!important}
+.work-kicker{background:#253a34!important;border-color:#45675c!important;color:#a8dec8!important}
+.work-heading h2,.work-info-block h3{color:#edf2f5!important}
+.work-byline,.work-info-block p,.work-volume-list{color:#b1bdc6!important}
+.work-meta span{background:#202833!important;border-color:#3a4652!important;color:#c4cdd5!important}
+.work-fact span,.work-extra-list span{color:#aab4c0!important}
+.work-fact b,.work-extra-list b{color:#e2e9ee!important}
+.work-source-link{color:#9bd3bd!important}
+.work-note{color:#9aa7b1!important}
+.work-back{background:#191f27!important;border-color:#3a4652!important;color:#a8dec8!important}
+input,select,textarea{color:#e8edf2!important;accent-color:#86c8b2}
+dialog{background:#191f27!important;color:#e8edf2!important;border:1px solid #3a4652!important}
+dialog label{color:#c3cdd5!important}
+dialog input,dialog select,dialog textarea{background:#111820!important;border:1px solid #3a4652!important;color:#e8edf2!important}
+.cancel-button{background:#202833!important;color:#c4cdd5!important;border:1px solid #3a4652!important}
+.mobile-nav{background:#141a21!important;border-top:1px solid #303b47!important}
+.mobile-nav .nav-item{color:#aab4c0!important}
+.mobile-nav .nav-item.active{background:#24342f!important;color:#a3d8c4!important}
+footer{color:#9aa7b1!important;border-color:#303b47!important}
+::selection{background:#426f64!important;color:#fff!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9bd3bd!important;outline-offset:3px}
+@media(max-width:620px){
+ .topbar{background:#11151bf2!important;border-bottom:1px solid #303b47!important}
+ .welcome{background:linear-gradient(130deg,#1b292b,#1b232b)!important}
+ .catalog-card{background:#191f27!important;border:1px solid #303b47!important}
+ .work-hero{background:linear-gradient(145deg,#1b292b,#191f27)!important}
+}
