@@ -141,3 +141,21 @@ body:has(#catalog-section:not([hidden])) .welcome{display:none!important}
  .work-facts{grid-template-columns:1fr}
  .work-heading h2{font-size:25px}
 }
+
+
+/* Mobile: catálogo ocupa toda a largura, sem coluna vazia à direita */
+@media(max-width:620px){
+  #catalog-section,.catalog-section,.catalog-toolbar,.catalog-status,.catalog-results{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  .catalog-results{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;margin-left:0!important;margin-right:0!important}
+  .catalog-card{display:grid;grid-template-columns:minmax(105px,34%) minmax(0,1fr);width:100%;max-width:100%;min-width:0;box-sizing:border-box;border-radius:15px}
+  .catalog-cover{height:100%;min-height:190px;align-self:stretch}
+  .catalog-cover img{object-fit:cover}
+  .catalog-card-body{min-width:0;padding:13px;display:flex;flex-direction:column;align-items:stretch}
+  .catalog-card h3{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+  .catalog-card p{font-size:11px;line-height:1.5;min-height:0}
+  .catalog-card-actions{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;align-items:stretch}
+  .catalog-card-actions button,.catalog-card .add-button{width:100%;font-size:10px}
+  .catalog-card a{font-size:10px}
+  .catalog-shelf-title{grid-column:1/-1;width:100%}
+}
+@media(max-width:370px){.catalog-card{grid-template-columns:100px minmax(0,1fr)}.catalog-card-body{padding:10px}.catalog-card h3{font-size:12px}}
