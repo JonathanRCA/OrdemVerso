@@ -55,6 +55,7 @@ function renderStats(){
   $("count-hq").textContent=items.filter(x=>x.type==="HQ").length;
   $("count-manga").textContent=items.filter(x=>x.type==="Mangá").length;
   $("count-anime").textContent=items.filter(x=>x.type==="Anime").length;
+  $("count-novel").textContent=items.filter(x=>x.type==="Novel").length;
 }
 function getVisibleItems(){
   const query=$("search-input").value.trim().toLocaleLowerCase("pt-BR");
@@ -71,7 +72,7 @@ function getVisibleItems(){
 }
 function renderCards(){
   const list=getVisibleItems();$("title-grid").innerHTML=list.map(item=>{
-    const percent=progressPercent(item),kind=item.type==="HQ"?"cover-hq":item.type==="Mangá"?"cover-manga":"cover-anime";
+    const percent=progressPercent(item),kind=item.type==="HQ"?"cover-hq":item.type==="Mangá"?"cover-manga":item.type==="Novel"?"cover-gold":"cover-anime";
     const statusClass=item.status==="Concluído"?"done":item.status==="Em andamento"?"progress":"";
     const progressText=item.total>0?item.progress+" / "+item.total:(item.status==="Concluído"?"Finalizado":item.progress+" registrados");
     return `<article class="title-card"><div class="cover ${kind}">${item.cover_url?`<img src="${escapeHTML(item.cover_url)}" alt="Capa de ${escapeHTML(item.title)}" loading="lazy" referrerpolicy="no-referrer">`:`<div class="cover-word">${escapeHTML(item.title)}</div>`}<span class="cover-tag">${escapeHTML(item.type.toUpperCase())}</span></div><div class="card-content"><div class="card-top"><h3 class="card-title">${escapeHTML(item.title)}</h3><button class="favorite-btn ${item.favorite?"active":""}" data-favorite="${item.id}" title="Favoritar">${item.favorite?"♥":"♡"}</button></div><div class="card-meta">${escapeHTML(item.universe||"Sem universo")} · ${escapeHTML(item.author||"Autor não informado")}</div><div class="status-line"><span class="status-pill ${statusClass}">${escapeHTML(item.status)}</span><span>${progressText}</span></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div><div class="card-actions"><button data-edit="${item.id}">Editar</button><button data-next="${item.id}">Atualizar progresso</button>${item.link?'<button data-link="'+escapeHTML(item.id)+'">Link oficial ↗</button>':""}</div></div></article>`;
@@ -194,10 +195,57 @@ async function loadFeaturedCatalog(){
     }catch{}
   }
   if(comicsResult.status==="fulfilled"){
-    comics=(comicsResult.value.docs||[]).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"HQs e graphic novels"}));
+    comics=(comicsResult.value.docs||[]).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:type,year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library.",shelf:"HQs e graphic novels"}));
   }
+  const curated=[
+    ["Frieren e a Jornada para o Além","Kanehito Yamada","Mangá","Fantasia"],
+    ["Dandadan","Yukinobu Tatsu","Mangá","Ação e comédia"],
+    ["Sakamoto Days","Yuto Suzuki","Mangá","Ação e comédia"],
+    ["Blue Lock","Muneyuki Kaneshiro","Mangá","Esportes"],
+    ["Spy x Family","Tatsuya Endo","Mangá","Comédia"],
+    ["Kaiju No. 8","Naoya Matsumoto","Mangá","Ação"],
+    ["Chainsaw Man","Tatsuki Fujimoto","Mangá","Ação"],
+    ["Jujutsu Kaisen","Gege Akutami","Mangá","Ação"],
+    ["Tokyo Ghoul","Sui Ishida","Mangá","Terror e fantasia"],
+    ["Monster","Naoki Urasawa","Mangá","Suspense"],
+    ["20th Century Boys","Naoki Urasawa","Mangá","Mistério"],
+    ["Pluto","Naoki Urasawa","Mangá","Ficção científica"],
+    ["The Promised Neverland","Kaiu Shirai","Mangá","Suspense"],
+    ["Haikyuu!!","Haruichi Furudate","Mangá","Esportes"],
+    ["Slam Dunk","Takehiko Inoue","Mangá","Esportes"],
+    ["Kaguya-sama: Love Is War","Aka Akasaka","Mangá","Romance e comédia"],
+    ["Horimiya","HERO e Daisuke Hagiwara","Mangá","Romance"],
+    ["Ao Haru Ride","Io Sakisaka","Mangá","Romance"],
+    ["A Sign of Affection","suu Morishita","Mangá","Romance"],
+    ["My Dress-Up Darling","Shinichi Fukuda","Mangá","Romance"],
+    ["Wotakoi: Love Is Hard for Otaku","Fujita","Mangá","Romance e comédia"],
+    ["The Fragrant Flower Blooms with Dignity","Saka Mikami","Mangá","Romance"],
+    ["Yona of the Dawn","Mizuho Kusanagi","Mangá","Fantasia e romance"],
+    ["Nana","Ai Yazawa","Mangá","Drama e romance"],
+    ["Skip and Loafer","Misaki Takamatsu","Mangá","Slice of life"],
+    ["The Apothecary Diaries","Natsu Hyuuga","Mangá","Mistério"],
+    ["Oshi no Ko","Aka Akasaka e Mengo Yokoyari","Mangá","Drama"],
+    ["Mob Psycho 100","ONE","Mangá","Ação e comédia"],
+    ["One-Punch Man","ONE e Yusuke Murata","Mangá","Ação e comédia"],
+    ["Dr. Stone","Riichiro Inagaki e Boichi","Mangá","Aventura e ciência"],
+    ["Made in Abyss","Akihito Tsukushi","Mangá","Aventura"],
+    ["Vagabond","Takehiko Inoue","Mangá","Drama histórico"],
+    ["Kingdom","Yasuhisa Hara","Mangá","Histórico e ação"],
+    ["Re:Zero - Starting Life in Another World","Tappei Nagatsuki","Novel","Fantasia"],
+    ["Classroom of the Elite","Shogo Kinugasa","Novel","Drama e suspense"],
+    ["That Time I Got Reincarnated as a Slime","Fuse","Novel","Fantasia"],
+    ["Mushoku Tensei: Jobless Reincarnation","Rifujin na Magonote","Novel","Fantasia"],
+    ["86—Eighty-Six","Asato Asato","Novel","Ficção científica"],
+    ["The Rising of the Shield Hero","Aneko Yusagi","Novel","Fantasia"],
+    ["Spice and Wolf","Isuna Hasekura","Novel","Fantasia e romance"],
+    ["The Angel Next Door Spoils Me Rotten","Saekisan","Novel","Romance"],
+    ["Alya Sometimes Hides Her Feelings in Russian","SunSunSun","Novel","Romance e comédia"],
+    ["The Beginning After the End","TurtleMe","Novel","Fantasia"]
+  ].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://books.google.com/books?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[2]==="Novel"?"Light novels e romances":"Mangás por gênero"}));
   const dynamic=[...groupVolumes(manga),...comics];
-  const list=await ensureRealCovers(dynamic.length?dynamic:featuredFallback);
+  const curatedWithCovers=await ensureRealCovers(curated);
+  const list=[...dynamic,...curatedWithCovers];
+
   renderCatalogResults(list);
   $("catalog-status").textContent=dynamic.length?"Sugestões atualizadas: "+manga.length+" mangás e "+comics.length+" HQs.":"Mostrando seleção inicial. A fonte externa está indisponível no momento; use a busca para tentar novamente.";
 }
@@ -317,7 +365,9 @@ async function searchCatalog(){
         if(!results.length)results=candidates;
       }
     }else{
-      const field=byAuthor?"author":"title",url="https://openlibrary.org/search.json?"+field+"="+encodeURIComponent(query)+"&subject=comics&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject";
+      const field=byAuthor?"author":"title";
+      const subject=type==="Novel"?"fiction":"comics";
+      const url="https://openlibrary.org/search.json?"+field+"="+encodeURIComponent(query)+"&subject="+subject+"&limit=20&fields=key,title,author_name,first_publish_year,cover_i,subject";
       const data=await catalogFetch(url);if(sequence!==catalogSearchSequence)return;
       results=(data.docs||[]).filter(b=>b.title).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library."}));
     }
