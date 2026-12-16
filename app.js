@@ -261,7 +261,7 @@ async function loadFeaturedCatalog(){
     ["The Beginning After the End","TurtleMe","Novel","Fantasia"]
   ].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://books.google.com/books?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Novel"?"Light novels e romances":"Mangás por gênero")}));
   const dynamic=[...groupVolumes(manga),...comics];
-  const curatedWithCovers=await ensureRealCovers(curated.slice(0,12));
+  const curatedWithCovers=await ensureRealCovers(curated);
   const coverById=new Map(curatedWithCovers.map(item=>[item.id,item.cover]));
   const curatedResults=curated.map(item=>({...item,cover:coverById.get(item.id)||item.cover}));
   const list=[...dynamic,...curatedResults];
@@ -273,19 +273,35 @@ async function loadFeaturedCatalog(){
 }
 async function ensureRealCovers(list){
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-  await Promise.all(list.filter(item=>!item.cover).map(async item=>{
+  const workers=[...list];let cursor=0;
+  async function enrich(item){
+    if(item.cover)return item;
+    const target=normalize(item.title),author=item.author?.split(",")[0]||"";
+    const similar=title=>{const t=normalize(title);return t===target||(t.length>4&&(t.includes(target)||target.includes(t)))};
     try{
-      const q="intitle:"+item.title+(item.author?" inauthor:"+item.author.split(",")[0]:"");
-      const data=await catalogFetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q)+"&maxResults=5&printType=books");
-      const target=normalize(item.title);
-      const matches=(data.items||[]).map(entry=>{
-        const info=entry.volumeInfo||{},title=normalize(info.title);
-        return {score:title===target?3:(title.includes(target)||target.includes(title)?2:0),image:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||""};
-      }).filter(x=>x.score>0&&x.image).sort((a,b)=>b.score-a.score);
-      if(matches[0])item.cover=matches[0].image.replace(/^http:/,"https:");
-    }catch(error){console.warn("Busca de capa:",item.title,error)}
-  }));
-  return list.filter(item=>!!item.cover);
+      const q="intitle:"+item.title+(author?" inauthor:"+author:"");
+      const data=await catalogFetch("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q)+"&maxResults=8&printType=books");
+      const match=(data.items||[]).map(entry=>{const info=entry.volumeInfo||{};return {ok:similar(info.title),image:info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||""}}).find(x=>x.ok&&x.image);
+      if(match){item.cover=match.image.replace(/^http:/,"https:");return item}
+    }catch(error){console.warn("Google Books capa:",item.title,error)}
+    if(item.type==="Mangá"){
+      try{
+        const data=await catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(item.title)+"&limit=8");
+        const match=(data.data||[]).find(entry=>similar(entry.title)||similar(entry.title_english)||similar(entry.title_japanese));
+        const image=match?.images?.jpg?.large_image_url||match?.images?.jpg?.image_url;
+        if(image){item.cover=image;return item}
+      }catch(error){console.warn("Jikan capa:",item.title,error)}
+    }
+    try{
+      const data=await catalogFetch("https://openlibrary.org/search.json?title="+encodeURIComponent(item.title)+"&limit=8&fields=title,cover_i");
+      const match=(data.docs||[]).find(entry=>similar(entry.title)&&entry.cover_i);
+      if(match){item.cover="https://covers.openlibrary.org/b/id/"+match.cover_i+"-L.jpg";return item}
+    }catch(error){console.warn("Open Library capa:",item.title,error)}
+    return item;
+  }
+  async function worker(){while(cursor<workers.length){const item=workers[cursor++];await enrich(item)}}
+  await Promise.all(Array.from({length:4},()=>worker()));
+  return list;
 }
 function renderCatalogResults(list){
   catalogItems=list;
@@ -409,8 +425,8 @@ async function searchCatalog(){
     const missing=results.filter(x=>!x.cover).slice(0,8);
     const enriched=await ensureRealCovers(missing);
     if(sequence!==catalogSearchSequence)return;
-    const enrichedIds=new Set(enriched.map(x=>x.id));
-    const finalResults=[...withCovers,...enriched,...results.filter(x=>!x.cover&&!enrichedIds.has(x.id))];
+    const enrichedWithCovers=enriched.filter(x=>!!x.cover);\n    const enrichedIds=new Set(enrichedWithCovers.map(x=>x.id));
+    const finalResults=[...withCovers,...enrichedWithCovers,...results.filter(x=>!x.cover&&!enrichedIds.has(x.id))];
     renderCatalogResults(finalResults.map(x=>({...x,shelf:""})));
     $("catalog-status").textContent=finalResults.length+" título(s) encontrado(s); "+(finalResults.filter(x=>x.cover).length)+" com capa disponível.";
     if(!finalResults.length)$("catalog-status").textContent="Nenhum título encontrado. Tente outro termo ou confira a grafia.";
