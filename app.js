@@ -292,6 +292,8 @@ async function loadFeaturedCatalog(){
   ].map((entry,i)=>({id:"previous-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:"https://www.google.com/search?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Novel"?"Light novels e romances":"Mangás para descobrir")}));
   const present=new Set(curated.map(item=>item.title.toLowerCase()));
   previousTitles.forEach(item=>{if(!present.has(item.title.toLowerCase()))curated.push(item)});
+  // Reaplica o mapa depois de inserir os títulos BL que ficam na lista complementar.
+  curated.forEach(item=>{if(!item.cover&&verifiedMALCovers[item.title])item.cover=verifiedMALCovers[item.title]});
   const list=[...featuredFallback.filter(x=>x.type==="HQ"),...curated];
   allCatalogItems=list;
   const mangaCount=curated.filter(x=>x.type==="Mangá"&&x.shelf!=="BL — Boys' Love").length;
