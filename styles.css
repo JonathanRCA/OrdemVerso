@@ -96,3 +96,48 @@ body:has(#catalog-section:not([hidden])) .welcome{display:none!important}
 .work-info-block h3{font:600 17px "Space Grotesk";margin:0 0 10px}.work-info-block p{color:var(--muted);line-height:1.8;margin:0;font-size:13px}
 .work-volume-list{color:var(--muted);line-height:1.9}.work-note{font-size:10px;color:var(--muted);line-height:1.6;margin-top:18px}
 @media(max-width:620px){.work-hero{grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px}.work-cover{height:165px;font-size:15px}.work-heading h2{font-size:22px;margin:8px 0 10px}.work-meta{gap:5px}.work-meta span{font-size:9px;padding:5px 7px}.work-actions{margin-top:13px;gap:9px}.work-info-block{padding:17px}.catalog-card-actions{gap:5px}.catalog-card-actions .add-button,.detail-button{font-size:9px;padding:8px}}
+
+/* Layout responsivo refinado das páginas de obra */
+.work-page{width:min(100%,960px);margin:0 auto 32px;padding:clamp(10px,2vw,22px)}
+.work-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:11px 14px;border-radius:12px;background:#211d2c;border:1px solid #383246;color:#d8cafa;font-size:12px}
+.work-hero{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:center;padding:clamp(16px,3vw,28px);border:1px solid #332d43;border-radius:22px;background:radial-gradient(ellipse at 15% 0%,#392b56 0,transparent 52%),linear-gradient(145deg,#201d2b,#17151f);box-shadow:0 16px 42px #0003}
+.work-hero .work-cover{height:330px;border-radius:15px;background:#14121b;box-shadow:0 12px 28px #0005;padding:0}
+.work-hero .work-cover img{width:100%;height:100%;object-fit:cover}
+.work-kicker{display:inline-flex;padding:7px 11px;border:1px solid #5b477c;border-radius:99px;background:#34264b;color:#d9c8ff;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.work-heading h2{font:700 clamp(27px,4.2vw,44px)/1.08 "Space Grotesk";letter-spacing:-1.1px;margin:14px 0 9px;overflow-wrap:anywhere}
+.work-byline{font-size:13px;color:#bcb4cb;margin:0 0 17px}
+.work-meta{display:flex;gap:7px;flex-wrap:wrap}.work-meta span{background:#292534;border:1px solid #3b3548;border-radius:99px;padding:7px 10px;color:#c9c2d3;font-size:11px}
+.work-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.work-actions .add-button{min-height:42px;padding:11px 15px;border-radius:12px}
+.work-source-link{display:inline-flex;align-items:center;min-height:40px;color:#c8adff;font-size:12px;text-decoration:none}
+.work-info-block{margin-top:16px;padding:clamp(17px,2.5vw,24px);border:1px solid #302b3d;background:#1a1823;border-radius:17px}
+.work-info-block h3{font:700 17px "Space Grotesk";margin:0 0 12px;color:#f1eafa}
+.work-info-block p{color:#bcb6c8;line-height:1.8;margin:0;font-size:13px}
+.work-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.work-fact{min-width:0;padding:15px 16px;border:1px solid #302b3d;background:#1a1823;border-radius:14px}
+.work-fact span,.work-extra-list span{display:block;color:#9690a3;font-size:10px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px}
+.work-fact b,.work-extra-list b{display:block;color:#e6e0ef;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.work-extra-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.work-note{font-size:10px;color:#8f899d;line-height:1.7;margin:18px 3px 0}
+@media(max-width:700px){
+ .work-page{padding:8px 2px 24px}
+ .work-back{margin:0 0 12px 2px;padding:10px 12px}
+ .work-hero{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px;border-radius:18px}
+ .work-hero .work-cover{height:auto;aspect-ratio:3/4;max-height:340px;width:min(68%,230px);margin:0 auto}
+ .work-heading{text-align:center}
+ .work-heading h2{font-size:clamp(25px,7vw,34px);margin:12px 0 7px}
+ .work-byline{font-size:12px;margin-bottom:13px}
+ .work-meta{justify-content:center}
+ .work-actions{justify-content:center;margin-top:17px;gap:9px}
+ .work-actions .add-button{width:100%;justify-content:center}
+ .work-source-link{justify-content:center;width:100%}
+ .work-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .work-fact{padding:13px 12px}
+ .work-extra-list{grid-template-columns:1fr;gap:13px}
+ .work-info-block{border-radius:15px}
+}
+@media(max-width:380px){
+ .work-hero .work-cover{width:min(76%,210px)}
+ .work-facts{grid-template-columns:1fr}
+ .work-heading h2{font-size:25px}
+}
