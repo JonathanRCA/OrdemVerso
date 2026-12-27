@@ -605,3 +605,5 @@ body{background:var(--bg);color:var(--text);}
   .card-actions{display:flex;gap:6px;flex-wrap:wrap;}
   .card-actions button{flex:1;min-width:90px;}
 }
+.danger-text{color:#ff9a9a;}
+.work-note{color:var(--muted);font-size:.9rem;margin-top:16px;}

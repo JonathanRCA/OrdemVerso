@@ -68,6 +68,9 @@ function save(){
   }
 }
 function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeHttpUrl(value=""){try{const u=new URL(String(value),location.href); if(u.protocol==="https:"||u.protocol==="http:") return u.href;}catch{} return "";}
+function slugify(value=""){return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80)||"obra";}
+function workId(item){return item?.id?String(item.id):slugify(item?.title||"obra");}
 function progressPercent(item){if(item.total>0)return Math.min(100,Math.round(item.progress/item.total*100));return item.status==="Concluído"?100:0}
 function renderStats(){
   $("stat-total").textContent=items.length;
@@ -126,7 +129,7 @@ function renderCards(){
     const percent=progressPercent(item),kind=item.type==="HQ"?"cover-hq":item.type==="Mangá"?"cover-manga":item.type==="Novel"?"cover-gold":"cover-anime";
     const statusClass=item.status==="Concluído"?"done":item.status==="Em andamento"?"progress":"";
     const progressText=item.total>0?item.progress+" / "+item.total:(item.status==="Concluído"?"Finalizado":item.progress+" registrados");
-    return `<article class="title-card"><div class="cover ${kind}">${item.cover_url?`<img src="${escapeHTML(item.cover_url)}" alt="Capa de ${escapeHTML(item.title)}" loading="lazy" referrerpolicy="no-referrer">`:`<div class="cover-word">${escapeHTML(item.title)}</div>`}<span class="cover-tag">${escapeHTML(item.type.toUpperCase())}</span></div><div class="card-content"><div class="card-top"><h3 class="card-title">${escapeHTML(item.title)}</h3><button class="favorite-btn ${item.favorite?"active":""}" data-favorite="${item.id}" title="Favoritar">${item.favorite?"♥":"♡"}</button></div><div class="card-meta">${escapeHTML(item.universe||"Sem universo")} · ${escapeHTML(item.author||"Autor não informado")}</div><div class="status-line"><span class="status-pill ${statusClass}">${escapeHTML(item.status)}</span><span>${progressText}</span></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div><div class="card-actions"><button data-edit="${item.id}">Editar</button><button data-next="${item.id}">Atualizar progresso</button>${item.link?'<button data-link="'+escapeHTML(item.id)+'">Link oficial ↗</button>':""}</div></div></article>`;
+    return `<article class="title-card"><div class="cover ${kind}">${item.cover_url?`<img src="${escapeHTML(item.cover_url)}" alt="Capa de ${escapeHTML(item.title)}" loading="lazy" referrerpolicy="no-referrer">`:`<div class="cover-word">${escapeHTML(item.title)}</div>`}<span class="cover-tag">${escapeHTML(item.type.toUpperCase())}</span></div><div class="card-content"><div class="card-top"><h3 class="card-title">${escapeHTML(item.title)}</h3><button class="favorite-btn ${item.favorite?"active":""}" data-favorite="${item.id}" title="Favoritar">${item.favorite?"♥":"♡"}</button></div><div class="card-meta">${escapeHTML(item.universe||"Sem universo")} · ${escapeHTML(item.author||"Autor não informado")}</div><div class="status-line"><span class="status-pill ${statusClass}">${escapeHTML(item.status)}</span><span>${progressText}</span></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div><div class="card-actions"><button data-edit="${item.id}">Editar</button><button data-next="${item.id}">Atualizar progresso</button>${safeHttpUrl(item.link)?'<button data-link="'+escapeHTML(item.id)+'">Link oficial ↗</button>':""}</div></div></article>`;
   }).join("");
   $("empty-state").hidden=list.length!==0;
 }
@@ -161,17 +164,26 @@ $("open-add").addEventListener("click",()=>openDialog());$("empty-add").addEvent
 $("close-dialog").addEventListener("click",()=>$("title-dialog").close());$("cancel-dialog").addEventListener("click",()=>$("title-dialog").close());
 $("title-form").addEventListener("submit",e=>{
   e.preventDefault();const id=$("edit-id").value;
-  const item={id:id||"item-"+Date.now(),title:$("field-title").value.trim(),type:$("field-type").value,status:$("field-status").value,universe:$("field-universe").value.trim(),author:$("field-author").value.trim(),progress:Math.max(0,Number($("field-progress").value)||0),total:Math.max(0,Number($("field-total").value)||0),link:$("field-link").value.trim(),description:$("field-description").value.trim(),cover_url:"",favorite:false,created:Date.now()};
+  const rawLink=$("field-link").value.trim();
+  const safeLink=rawLink?safeHttpUrl(rawLink):"";
+  if(rawLink && !safeLink){ alert("Use um link válido começando com http:// ou https://"); return; }
+  const item={id:id||"item-"+Date.now(),title:$("field-title").value.trim(),type:$("field-type").value,status:$("field-status").value,universe:$("field-universe").value.trim(),author:$("field-author").value.trim(),progress:Math.max(0,Number($("field-progress").value)||0),total:Math.max(0,Number($("field-total").value)||0),link:safeLink,description:$("field-description").value.trim(),cover_url:"",favorite:false,created:Date.now()};
   if(item.total>0)item.progress=Math.min(item.progress,item.total);
-  const old=items.find(x=>x.id===id);if(old){item.favorite=old.favorite;item.cover_url=old.cover_url||"";}
-  if(id)items=items.map(x=>x.id===id?item:x);else items.unshift(item);
+  const existing=items.find(x=>x.id===id);if(existing){item.favorite=existing.favorite;item.cover_url=existing.cover_url||"";item.created=existing.created||item.created;}
+  if(id){items=items.map(x=>x.id===id?item:x);}else{
+    const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const dup=items.find(x=>norm(x.title)===norm(item.title)&&x.type===item.type);
+    if(dup){ alert("Esse título já está na sua biblioteca."); return; }
+    items.unshift(item);
+  }
   save();$("title-dialog").close();
 });
 $("title-grid").addEventListener("click",e=>{
   const fav=e.target.closest("[data-favorite]");if(fav){const item=items.find(x=>x.id===fav.dataset.favorite);item.favorite=!item.favorite;save();return}
   const edit=e.target.closest("[data-edit]");if(edit){openDialog(items.find(x=>x.id===edit.dataset.edit));return}
   const next=e.target.closest("[data-next]");if(next){const item=items.find(x=>x.id===next.dataset.next);if(item.total>0)item.progress=Math.min(item.total,item.progress+1);else item.progress++;if(item.total>0&&item.progress>=item.total)item.status="Concluído";else item.status="Em andamento";save();return}
-  const link=e.target.closest("[data-link]");if(link){const item=items.find(x=>x.id===link.dataset.link);if(item?.link)window.open(item.link,"_blank","noopener,noreferrer")}
+  const remove=e.target.closest("[data-remove]");if(remove){const item=items.find(x=>x.id===remove.dataset.remove); if(!item) return; if(confirm('Remover "'+item.title+'" da sua biblioteca?')){items=items.filter(x=>x.id!==item.id); save();} return}
+  const link=e.target.closest("[data-link]");if(link){const item=items.find(x=>x.id===link.dataset.link);const url=safeHttpUrl(item?.link); if(url)window.open(url,"_blank","noopener,noreferrer")}
 });
 $("search-input").addEventListener("input",renderCards);
 ["type-filter","status-filter","sort-filter"].forEach(id=>$(id).addEventListener("change",renderCards));
@@ -189,6 +201,16 @@ function setView(view,{pushHash=true}={}){
   }
 }
 window.addEventListener("popstate",(e)=>{
+  if(catalogDetailOpen && !(location.hash||"").startsWith("#obra/")){
+    catalogDetailOpen=false;
+    renderCatalogResults(catalogItems);
+    return;
+  }
+  if((location.hash||"").startsWith("#obra/")){
+    // Sem estado para reconstruir a obra, volta para o catálogo.
+    if(!catalogDetailOpen){ setView("discover",{pushHash:false}); }
+    return;
+  }
   const view=e.state?.view || (location.hash||"").replace("#/","");
   setView(view||"library",{pushHash:false});
 });
@@ -472,7 +494,7 @@ function renderCatalogResults(list){
     <h3>${escapeHTML(x.title)}</h3><p>${escapeHTML(x.author||"Autor não informado")}</p>
     ${x.volumes?.length?'<details class="volume-details"><summary>'+x.volumes.length+' volumes/edições encontrados</summary><ol>'+x.volumes.map(v=>'<li>'+escapeHTML(v.title)+'</li>').join("")+'</ol></details>':""}
     <div class="catalog-card-actions"><button class="detail-button" data-catalog-detail="${i}">Ver página ↗</button><button class="add-button" data-catalog-add="${i}">＋ ${x.volumes?.length?"Adicionar coleção":"Adicionar à biblioteca"}</button></div>
-    ${x.url?'<a href="'+escapeHTML(x.url)+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`;
+    ${safeHttpUrl(x.url)?'<a href="'+escapeHTML(safeHttpUrl(x.url))+'" target="_blank" rel="noopener noreferrer">Ver registro ↗</a>':""}</div></article>`;
   }).join("");
   $("catalog-results").innerHTML=cards||'<div class="catalog-empty">Não encontramos uma capa real para estes títulos nesta fonte. Tente outra busca.</div>';
 }
@@ -480,10 +502,18 @@ function renderCatalogResults(list){
 let catalogDetailOpen=false;
 function openCatalogWork(item){
  if(!item)return;
- catalogDetailOpen=true;history.pushState({work:item.id},"","#obra/"+encodeURIComponent(item.id));
+ if(activeView!=="discover"){
+   activeView="discover";
+   document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===activeView));
+   $("library-section").hidden=true; $("catalog-section").hidden=false; $("orders-section").hidden=true;
+   document.querySelector(".welcome").hidden=true; document.querySelector(".stats-grid").hidden=true;
+   $("breadcrumb-current").textContent="Explorar catálogo";
+ }
+ catalogDetailOpen=true;
+ history.pushState({view:"discover",work:item.id},"","#obra/"+encodeURIComponent(item.id));
  const cover=item.cover?'<img src="'+escapeHTML(item.cover)+'" alt="Capa de '+escapeHTML(item.title)+'" referrerpolicy="no-referrer">':'<div class="work-cover-placeholder">'+escapeHTML(item.title)+'</div>';
  const meta=[item.type,item.year||"Ano não informado",item.author||"Autor não informado"];
- const external=item.url?'<a class="work-source-link" href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener noreferrer">Ver fonte oficial ↗</a>':"";
+ const external=safeHttpUrl(item.url)?'<a class="work-source-link" href="'+escapeHTML(safeHttpUrl(item.url))+'" target="_blank" rel="noopener noreferrer">Ver fonte oficial ↗</a>':"";
  const volumeBlock=item.volumes?.length?'<section class="work-info-block"><h3>Volumes e edições</h3><ol class="work-volume-list">'+item.volumes.map(v=>'<li>'+escapeHTML(v.title)+'</li>').join("")+'</ol></section>':"";
  $("catalog-results").innerHTML='<article class="work-page" data-work-page="'+escapeHTML(item.id)+'"><button class="work-back" data-work-back>← Voltar ao catálogo</button><header class="work-hero"><div class="work-cover">'+cover+'</div><div class="work-heading"><span class="work-kicker">'+escapeHTML(item.shelf||item.type)+'</span><h2>'+escapeHTML(item.title)+'</h2><p class="work-byline">'+escapeHTML(item.author||"Criador não informado")+'</p><div class="work-meta">'+meta.map(v=>'<span>'+escapeHTML(v)+'</span>').join("")+'</div><div class="work-actions"><button class="add-button" data-work-add="'+escapeHTML(item.id)+'">＋ Adicionar à biblioteca</button>'+external+'</div></div></header><section class="work-info-block"><h3>Sinopse</h3><p data-work-synopsis>Buscando informações da obra…</p></section><section class="work-facts"><div class="work-fact"><span>Gêneros</span><b data-work-genres>A carregar…</b></div><div class="work-fact"><span>Situação</span><b data-work-status>A carregar…</b></div><div class="work-fact"><span>Publicação / estreia</span><b data-work-date>A carregar…</b></div><div class="work-fact"><span>Formato / extensão</span><b data-work-length>A carregar…</b></div></section><section class="work-info-block" data-work-extra><h3>Detalhes</h3><p>Consultando a base de dados para trazer mais informações…</p></section>'+volumeBlock+'<p class="work-note">Informações reunidas de catálogos externos. Disponibilidade, edições e traduções podem variar por região. O OrdemVerso não hospeda capítulos ou episódios.</p></article>';
  $("catalog-results").scrollIntoView({behavior:"smooth",block:"start"});
@@ -534,11 +564,15 @@ async function loadWorkExtraInfo(item){
  }
 }
 function closeCatalogWork(){
- if(!catalogDetailOpen)return;catalogDetailOpen=false;
- if(location.hash.startsWith("#obra/"))history.pushState({catalog:true},"",location.pathname+location.search);
+ if(!catalogDetailOpen)return;
+ catalogDetailOpen=false;
+ if((location.hash||"").startsWith("#obra/")){
+   history.back();
+   return;
+ }
  renderCatalogResults(catalogItems);
 }
-window.addEventListener("popstate",()=>{if(catalogDetailOpen){catalogDetailOpen=false;renderCatalogResults(catalogItems)}});
+
 
 function updateCatalogCoverImages(list){
   const cards=$("catalog-results").querySelectorAll("[data-catalog-card-index]");
@@ -833,6 +867,11 @@ ensureSupabase().then(()=>{
   supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser)syncSignedInUser(session.user);if(!session){currentUser=null;cloudReady=false}});
 }).catch(error=>console.warn("Sincronização em segundo plano indisponível:",error));
 
-const initialView=(location.hash||"").replace("#/","");
-if(["library","discover","orders","favorites"].includes(initialView)){activeView=initialView;document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===activeView));}
+const rawHash=(location.hash||"");
+const initialView=rawHash.replace("#/","");
+if(rawHash.startsWith("#obra/")){
+  activeView="discover";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===activeView));
+}else if(["library","discover","orders","favorites"].includes(initialView)){
+  activeView=initialView;document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===activeView));
+}
 render();
