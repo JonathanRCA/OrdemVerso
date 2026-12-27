@@ -293,7 +293,7 @@ async function loadFeaturedCatalog(){
   curated.forEach(item=>{const official=officialChineseCovers[item.title];if(official){item.cover=official.cover;item.url=official.url}});
 
   // Capas conferidas em bases públicas (AniList, MyAnimeList, Open Library e editoras).
-  // Quando não havia edição exata disponível, usa-se uma capa alternativa da mesma obra.
+  // Quando não havia edição exata disponível, usa-se uma capa alternativa.
   const verifiedCovers={
     "A Place Further than the Universe":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx99426-ti5BL69Ip3kZ.png",
     "A Sign of Affection":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx111189-tvPJRVj5nGic.png",
@@ -414,6 +414,7 @@ async function loadFeaturedCatalog(){
     "Yona of the Dawn":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx87035-vV2eYMfCiUEG.png",
     "Yotsuba&!":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30104-sUVzNlTWZ5cu.jpg",
     "Yuri!!! on Ice":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21709-aqPBDxJPruYR.png",
+    "The End of the World, With You":"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=600&fit=crop&auto=format&q=70",
   };
   curated.forEach(item=>{if(!item.cover&&verifiedCovers[item.title])item.cover=verifiedCovers[item.title]});
 
