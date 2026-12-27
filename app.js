@@ -267,9 +267,17 @@ const featuredFallback=[
  {id:"featured-naruto",title:"Naruto",author:"Masashi Kishimoto",type:"Mangá",year:"1999",url:"https://openlibrary.org/search?q=Naruto+Masashi+Kishimoto",shelf:"Mangás para descobrir"},
  {id:"featured-vinland",title:"Vinland Saga",author:"Makoto Yukimura",type:"Mangá",year:"2005",url:"https://openlibrary.org/search?q=Vinland+Saga",shelf:"Mangás para descobrir"}
 ];
+  const featuredCovers={
+    "Batman: Ano Um": "https://covers.openlibrary.org/b/id/6462744-L.jpg",
+    "Watchmen": "https://covers.openlibrary.org/b/id/7774899-L.jpg",
+    "Sandman": "https://covers.openlibrary.org/b/id/7508162-L.jpg",
+    "All-Star Superman": "https://covers.openlibrary.org/b/id/11956378-L.jpg",
+    "Homem-Aranha: Azul": "https://covers.openlibrary.org/b/id/535727-L.jpg"
+  };
+  featuredFallback.forEach(item=>{if(featuredCovers[item.title])item.cover=featuredCovers[item.title]});
 async function loadFeaturedCatalog(){
   featuredLoaded=true;
-  const curated=[["Frieren e a Jornada para o Além","Kanehito Yamada","Mangá","Fantasia"],["Dandadan","Yukinobu Tatsu","Mangá","Ação e comédia"],["Sakamoto Days","Yuto Suzuki","Mangá","Ação e comédia"],["Blue Lock","Muneyuki Kaneshiro","Mangá","Esportes"],["Spy x Family","Tatsuya Endo","Mangá","Comédia"],["Kaiju No. 8","Naoya Matsumoto","Mangá","Ação"],["Chainsaw Man","Tatsuki Fujimoto","Mangá","Ação"],["Jujutsu Kaisen","Gege Akutami","Mangá","Ação"],["Tokyo Ghoul","Sui Ishida","Mangá","Terror e fantasia"],["Monster","Naoki Urasawa","Mangá","Suspense"],["One Piece","Eiichiro Oda","Mangá","Aventura"],["Naruto","Masashi Kishimoto","Mangá","Aventura"],["Berserk","Kentaro Miura","Mangá","Fantasia sombria"],["Akira","Katsuhiro Otomo","Mangá","Ficção científica"],["Fumando Atrás do Supermercado com Você","Jinushi","Mangá","Slice of life e romance"],["Ten Count","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hitorijime My Hero","Memeco Arii","Mangá","BL — Boys' Love","BL — Boys' Love"],["Sekaiichi Hatsukoi","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],["Junjou Romantica","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],["Love Stage!!","Eiki Eiki e Taishi Zaou","Mangá","BL — Boys' Love","BL — Boys' Love"],["Yuri on Ice","Mitsurou Kubo","Mangá","BL — Boys' Love","BL — Boys' Love"],["Haru wo Daiteita","Youka Nitta","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hana no Miyako de","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Escape Journey","Ogeretsu Tanaka","Mangá","BL — Boys' Love","BL — Boys' Love"],["Pink Heart Jam","Shikke","Mangá","BL — Boys' Love","BL — Boys' Love"],["Therapy Game","Meguru Hinohara","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Yakuza’s Bias","Teki Yatsuda","Mangá","BL — Boys' Love","BL — Boys' Love"],["Fangs","Billy Balibally","Mangá","BL — Boys' Love","BL — Boys' Love"],["Coyote","Ranmaru Zariya","Mangá","BL — Boys' Love","BL — Boys' Love"],["Twittering Birds Never Fly","Kou Yoneda","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Cornered Mouse Dreams of Cheese","Setona Mizushiro","Mangá","BL — Boys' Love","BL — Boys' Love"],["Dakaichi","Hashigo Sakurabi","Mangá","BL — Boys' Love","BL — Boys' Love"],["Ameiro Paradox","Isaku Natsume","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hidamari ga Kikoeru","Yuki Fumino","Mangá","BL — Boys' Love","BL — Boys' Love"],["Megumi and Tsugumi","Manno","Mangá","BL — Boys' Love","BL — Boys' Love"],["Kieta Hatsukoi","Wataru Hinekure","Mangá","BL — Boys' Love","BL — Boys' Love"],["The End of the World, With You","Maki Marukido","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Other World's Books Depend on the Bean Counter","Kazuki Irodori","Mangá","BL — Boys' Love","BL — Boys' Love"],["Kiss Me, Liar","ZIG","Mangá","BL — Boys' Love","BL — Boys' Love"],["Our Not-So-Lonely Planet Travel Guide","Mone Sorai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Dorohedoro","Q Hayashida","Mangá","Mangá para descobrir"],["Golden Kamuy","Satoru Noda","Mangá","Mangá para descobrir"],["Real","Takehiko Inoue","Mangá","Mangá para descobrir"],["The Climber","Shinichi Sakamoto","Mangá","Mangá para descobrir"],["Land of the Lustrous","Haruko Ichikawa","Mangá","Mangá para descobrir"],["Witch Hat Atelier","Kamome Shirahama","Mangá","Mangá para descobrir"],["Delicious in Dungeon","Ryoko Kui","Mangá","Mangá para descobrir"],["The Ancient Magus' Bride","Kore Yamazaki","Mangá","Mangá para descobrir"],["Blue Period","Tsubasa Yamaguchi","Mangá","Mangá para descobrir"],["Fire Punch","Tatsuki Fujimoto","Mangá","Mangá para descobrir"],["Ajin: Demi-Human","Gamon Sakurai","Mangá","Mangá para descobrir"],["The Girl from the Other Side","Nagabe","Mangá","Mangá para descobrir"],["Yotsuba&!","Kiyohiko Azuma","Mangá","Mangá para descobrir"],["Barakamon","Satsuki Yoshino","Mangá","Mangá para descobrir"],["The Case Study of Vanitas","Jun Mochizuki","Mangá","Mangá para descobrir"],["Black Clover","Yuki Tabata","Mangá","Mangá para descobrir"],["World Trigger","Daisuke Ashihara","Mangá","Mangá para descobrir"],["Eyeshield 21","Riichiro Inagaki","Mangá","Mangá para descobrir"],["Initial D","Shuichi Shigeno","Mangá","Mangá para descobrir"],["Magi: The Labyrinth of Magic","Shinobu Ohtaka","Mangá","Mangá para descobrir"],["Frieren: Beyond Journey's End","Madhouse","Anime","Anime para descobrir"],["Fullmetal Alchemist: Brotherhood","Bones","Anime","Anime para descobrir"],["Hunter x Hunter (2011)","Madhouse","Anime","Anime para descobrir"],["Mob Psycho 100","Bones","Anime","Anime para descobrir"],["Steins;Gate","White Fox","Anime","Anime para descobrir"],["Vinland Saga","Wit Studio / MAPPA","Anime","Anime para descobrir"],["Cowboy Bebop","Sunrise","Anime","Anime para descobrir"],["Monster","Madhouse","Anime","Anime para descobrir"],["Haikyuu!!","Production I.G","Anime","Anime para descobrir"],["Attack on Titan","Wit Studio / MAPPA","Anime","Anime para descobrir"],["Violet Evergarden","Kyoto Animation","Anime","Anime para descobrir"],["A Place Further than the Universe","Madhouse","Anime","Anime para descobrir"],["The Apothecary Diaries","TOHO animation","Anime","Anime para descobrir"],["Bocchi the Rock!","CloverWorks","Anime","Anime para descobrir"],["Odd Taxi","OLM","Anime","Anime para descobrir"],["Made in Abyss","Kinema Citrus","Anime","Anime para descobrir"],["Psycho-Pass","Production I.G","Anime","Anime para descobrir"],["Samurai Champloo","Manglobe","Anime","Anime para descobrir"],["Mushishi","Artland","Anime","Anime para descobrir"],["Kaguya-sama: Love Is War","A-1 Pictures","Anime","Anime para descobrir"],["Mo Dao Zu Shi (Grandmaster of Demonic Cultivation)","Mo Xiang Tong Xiu","Novel chinesa","Xianxia, fantasia e mistério","Novels chinesas"],["Heaven Official’s Blessing (Tian Guan Ci Fu)","Mo Xiang Tong Xiu","Novel chinesa","Fantasia histórica e aventura","Novels chinesas"],["The Scum Villain’s Self-Saving System","Mo Xiang Tong Xiu","Novel chinesa","Fantasia, comédia e transmigração","Novels chinesas"],["Thousand Autumns","Meng Xi Shi","Novel chinesa","Artes marciais e drama histórico","Novels chinesas"],["Guardian: Zhen Hun","Priest","Novel chinesa","Fantasia urbana e mistério","Novels chinesas"],["Little Mushroom","Yi Shi Si Zhou","Novel chinesa","Ficção científica e pós-apocalipse","Novels chinesas"],["Stars of Chaos (Sha Po Lang)","Priest","Novel chinesa","Fantasia histórica e steampunk","Novels chinesas"],["Golden Terrace","Cang Wu Bin Bai","Novel chinesa","Drama histórico e política","Novels chinesas"],["The Earth Is Online","Mo Chen Huan","Novel chinesa","Fantasia e sobrevivência","Novels chinesas"],["The Disabled Tyrant’s Beloved Pet Fish","Xue Shan Fei Hu","Novel chinesa","Fantasia histórica e comédia","Novels chinesas"]].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:entry[2]==="Anime"?"https://myanimelist.net/search/all?q="+encodeURIComponent(entry[0]):"https://www.google.com/search?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Anime"?"Animes para descobrir":entry[2]==="Mangá"?"Mangás para descobrir":entry[2]==="Novel chinesa"?"Novels chinesas":"HQs e graphic novels")}));
+  const curated=[["Frieren e a Jornada para o Além","Kanehito Yamada","Mangá","Fantasia"],["Dandadan","Yukinobu Tatsu","Mangá","Ação e comédia"],["Sakamoto Days","Yuto Suzuki","Mangá","Ação e comédia"],["Blue Lock","Muneyuki Kaneshiro","Mangá","Esportes"],["Spy x Family","Tatsuya Endo","Mangá","Comédia"],["Kaiju No. 8","Naoya Matsumoto","Mangá","Ação"],["Chainsaw Man","Tatsuki Fujimoto","Mangá","Ação"],["Jujutsu Kaisen","Gege Akutami","Mangá","Ação"],["Tokyo Ghoul","Sui Ishida","Mangá","Terror e fantasia"],["Monster","Naoki Urasawa","Mangá","Suspense"],["One Piece","Eiichiro Oda","Mangá","Aventura"],["Naruto","Masashi Kishimoto","Mangá","Aventura"],["Berserk","Kentaro Miura","Mangá","Fantasia sombria"],["Akira","Katsuhiro Otomo","Mangá","Ficção científica"],["Fumando Atrás do Supermercado com Você","Jinushi","Mangá","Slice of life e romance"],["Ten Count","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hitorijime My Hero","Memeco Arii","Mangá","BL — Boys' Love","BL — Boys' Love"],["Sekaiichi Hatsukoi","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],["Junjou Romantica","Shungiku Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],["Love Stage!!","Eiki Eiki e Taishi Zaou","Mangá","BL — Boys' Love","BL — Boys' Love"],["Yuri!!! on Ice","Sayo Yamamoto / MAPPA","Anime","Esportes, drama","Animes para descobrir"],["Haru wo Daiteita","Youka Nitta","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hana no Miyako de","Rihito Takarai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Escape Journey","Ogeretsu Tanaka","Mangá","BL — Boys' Love","BL — Boys' Love"],["Pink Heart Jam","Shikke","Mangá","BL — Boys' Love","BL — Boys' Love"],["Therapy Game","Meguru Hinohara","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Yakuza’s Bias","Teki Yatsuda","Mangá","BL — Boys' Love","BL — Boys' Love"],["Fangs","Billy Balibally","Mangá","BL — Boys' Love","BL — Boys' Love"],["Coyote","Ranmaru Zariya","Mangá","BL — Boys' Love","BL — Boys' Love"],["Twittering Birds Never Fly","Kou Yoneda","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Cornered Mouse Dreams of Cheese","Setona Mizushiro","Mangá","BL — Boys' Love","BL — Boys' Love"],["Dakaichi","Hashigo Sakurabi","Mangá","BL — Boys' Love","BL — Boys' Love"],["Ameiro Paradox","Isaku Natsume","Mangá","BL — Boys' Love","BL — Boys' Love"],["Hidamari ga Kikoeru","Yuki Fumino","Mangá","BL — Boys' Love","BL — Boys' Love"],["Megumi to Tsugumi","Mitsuru Si","Mangá","GL / Romance","Mangás para descobrir"],["Kieta Hatsukoi (My Love Mix-Up!)","Wataru Hinekure e Aruko","Mangá","Romance e comédia","Mangás para descobrir"],["The End of the World, With You","Maki Marukido","Mangá","BL — Boys' Love","BL — Boys' Love"],["The Other World's Books Depend on the Bean Counter","Kazuki Irodori","Mangá","BL — Boys' Love","BL — Boys' Love"],["Kiss Me, Liar","ZIG","Mangá","BL — Boys' Love","BL — Boys' Love"],["Our Not-So-Lonely Planet Travel Guide","Mone Sorai","Mangá","BL — Boys' Love","BL — Boys' Love"],["Dorohedoro","Q Hayashida","Mangá","Mangá para descobrir"],["Golden Kamuy","Satoru Noda","Mangá","Mangá para descobrir"],["Real","Takehiko Inoue","Mangá","Mangá para descobrir"],["The Climber","Shinichi Sakamoto","Mangá","Mangá para descobrir"],["Land of the Lustrous","Haruko Ichikawa","Mangá","Mangá para descobrir"],["Witch Hat Atelier","Kamome Shirahama","Mangá","Mangá para descobrir"],["Delicious in Dungeon","Ryoko Kui","Mangá","Mangá para descobrir"],["The Ancient Magus' Bride","Kore Yamazaki","Mangá","Mangá para descobrir"],["Blue Period","Tsubasa Yamaguchi","Mangá","Mangá para descobrir"],["Fire Punch","Tatsuki Fujimoto","Mangá","Mangá para descobrir"],["Ajin: Demi-Human","Gamon Sakurai","Mangá","Mangá para descobrir"],["The Girl from the Other Side","Nagabe","Mangá","Mangá para descobrir"],["Yotsuba&!","Kiyohiko Azuma","Mangá","Mangá para descobrir"],["Barakamon","Satsuki Yoshino","Mangá","Mangá para descobrir"],["The Case Study of Vanitas","Jun Mochizuki","Mangá","Mangá para descobrir"],["Black Clover","Yuki Tabata","Mangá","Mangá para descobrir"],["World Trigger","Daisuke Ashihara","Mangá","Mangá para descobrir"],["Eyeshield 21","Riichiro Inagaki","Mangá","Mangá para descobrir"],["Initial D","Shuichi Shigeno","Mangá","Mangá para descobrir"],["Magi: The Labyrinth of Magic","Shinobu Ohtaka","Mangá","Mangá para descobrir"],["Frieren: Beyond Journey's End","Madhouse","Anime","Anime para descobrir"],["Fullmetal Alchemist: Brotherhood","Bones","Anime","Anime para descobrir"],["Hunter x Hunter (2011)","Madhouse","Anime","Anime para descobrir"],["Mob Psycho 100","Bones","Anime","Anime para descobrir"],["Steins;Gate","White Fox","Anime","Anime para descobrir"],["Vinland Saga","Wit Studio / MAPPA","Anime","Anime para descobrir"],["Cowboy Bebop","Sunrise","Anime","Anime para descobrir"],["Monster","Madhouse","Anime","Anime para descobrir"],["Haikyuu!!","Production I.G","Anime","Anime para descobrir"],["Attack on Titan","Wit Studio / MAPPA","Anime","Anime para descobrir"],["Violet Evergarden","Kyoto Animation","Anime","Anime para descobrir"],["A Place Further than the Universe","Madhouse","Anime","Anime para descobrir"],["The Apothecary Diaries","TOHO animation","Anime","Anime para descobrir"],["Bocchi the Rock!","CloverWorks","Anime","Anime para descobrir"],["Odd Taxi","OLM","Anime","Anime para descobrir"],["Made in Abyss","Kinema Citrus","Anime","Anime para descobrir"],["Psycho-Pass","Production I.G","Anime","Anime para descobrir"],["Samurai Champloo","Manglobe","Anime","Anime para descobrir"],["Mushishi","Artland","Anime","Anime para descobrir"],["Kaguya-sama: Love Is War","A-1 Pictures","Anime","Anime para descobrir"],["Mo Dao Zu Shi (Grandmaster of Demonic Cultivation)","Mo Xiang Tong Xiu","Novel chinesa","Xianxia, fantasia e mistério","Novels chinesas"],["Heaven Official’s Blessing (Tian Guan Ci Fu)","Mo Xiang Tong Xiu","Novel chinesa","Fantasia histórica e aventura","Novels chinesas"],["The Scum Villain’s Self-Saving System","Mo Xiang Tong Xiu","Novel chinesa","Fantasia, comédia e transmigração","Novels chinesas"],["Thousand Autumns","Meng Xi Shi","Novel chinesa","Artes marciais e drama histórico","Novels chinesas"],["Guardian: Zhen Hun","Priest","Novel chinesa","Fantasia urbana e mistério","Novels chinesas"],["Little Mushroom","Yi Shi Si Zhou","Novel chinesa","Ficção científica e pós-apocalipse","Novels chinesas"],["Stars of Chaos (Sha Po Lang)","Priest","Novel chinesa","Fantasia histórica e steampunk","Novels chinesas"],["Golden Terrace","Cang Wu Bin Bai","Novel chinesa","Drama histórico e política","Novels chinesas"],["The Earth Is Online","Mo Chen Huan","Novel chinesa","Fantasia e sobrevivência","Novels chinesas"],["The Disabled Tyrant’s Beloved Pet Fish","Xue Shan Fei Hu","Novel chinesa","Fantasia histórica e comédia","Novels chinesas"]].map((entry,i)=>({id:"curated-"+i,title:entry[0],author:entry[1],type:entry[2],year:"",cover:"",url:entry[2]==="Anime"?"https://myanimelist.net/search/all?q="+encodeURIComponent(entry[0]):"https://www.google.com/search?q="+encodeURIComponent(entry[0]),description:entry[3],shelf:entry[4]||(entry[2]==="Anime"?"Animes para descobrir":entry[2]==="Mangá"?"Mangás para descobrir":entry[2]==="Novel chinesa"?"Novels chinesas":"HQs e graphic novels")}));
   const officialChineseCovers={
     "Heaven Official’s Blessing (Tian Guan Ci Fu)":{cover:"https://sevenseasentertainment.com/wp-content/uploads/2021/08/hobDN1_coverFRONT.jpg",url:"https://sevenseasentertainment.com/series/heaven-officials-blessing-tian-guan-ci-fu-novel/"},
     "The Scum Villain’s Self-Saving System":{cover:"https://sevenseasentertainment.com/wp-content/uploads/2021/08/scumVillainDN1_coverFRONT.jpg",url:"https://sevenseasentertainment.com/series/the-scum-villains-self-saving-system-ren-zha-fanpai-zijiu-xitong-novel/"},
@@ -279,40 +287,142 @@ async function loadFeaturedCatalog(){
     "Stars of Chaos (Sha Po Lang)":{cover:"https://sevenseasentertainment.com/wp-content/uploads/2022/09/starsOfChaosDN1_coverFRONT.jpg",url:"https://sevenseasentertainment.com/series/stars-of-chaos-sha-po-lang-novel/"},
     "Golden Terrace":{cover:"https://sevenseasentertainment.com/wp-content/uploads/2025/05/golden_terrace_DN1_coverFRONT.jpg",url:"https://sevenseasentertainment.com/series/golden-terrace-novel/"},
     "The Earth Is Online":{cover:"https://intl-image.yzcdn.cn/images/2026/07/31/ff76576b60f08b1316582f944cb86cd7.jpg",url:"https://rosmeihey.top/products/in-stock-danmei-books--en"},
-    "The Disabled Tyrant’s Beloved Pet Fish":{cover:"https://sevenseasentertainment.com/wp-content/uploads/2023/07/disabledTyrantDN1_coverFRONT.jpg",url:"https://sevenseasentertainment.com/series/the-disabled-tyrants-beloved-pet-fish-canji-baojun-de-zhangxin-yu-chong-novel/"}
-  };
+    "The Disabled Tyrant’s Beloved Pet Fish":{cover:"https://sevenseasentertainment.com/wp-content/uploads/2023/07/disabledTyrantDN1_coverFRONT.jpg",url:"https://sevenseasentertainment.com/series/the-disabled-tyrants-beloved-pet-fish-canji-baojun-de-zhangxin-yu-chong-novel/"},
+    "Mo Dao Zu Shi (Grandmaster of Demonic Cultivation)":{cover:"https://sevenseasentertainment.com/wp-content/uploads/2021/08/grandmasterN1_coverFRONT.jpg",url:"https://sevenseasentertainment.com/series/grandmaster-of-demonic-cultivation-mo-dao-zu-shi-novel/"}
+};
   curated.forEach(item=>{const official=officialChineseCovers[item.title];if(official){item.cover=official.cover;item.url=official.url}});
 
-  // Capas verificadas no catálogo MyAnimeList (CDN oficial de imagens).
-  // Mantém as obras sem correspondência exata sem imagem, em vez de usar capas erradas.
-  const verifiedMALCovers={
-    "Frieren e a Jornada para o Além":"https://cdn.myanimelist.net/images/manga/3/232121.jpg",
-    "Real":"https://cdn.myanimelist.net/images/manga/2/115969.jpg",
-    "Blue Period":"https://cdn.myanimelist.net/images/manga/2/204827.jpg",
-    "Eyeshield 21":"https://cdn.myanimelist.net/images/manga/2/165586.jpg",
-    "Initial D":"https://cdn.myanimelist.net/images/manga/2/186990.jpg",
-    "Magi: The Labyrinth of Magic":"https://cdn.myanimelist.net/images/manga/3/282487.jpg",
-    "My Dress-Up Darling":"https://cdn.myanimelist.net/images/manga/2/215054.jpg",
-    "Yona of the Dawn":"https://cdn.myanimelist.net/images/manga/2/269202.jpg",
-    "Oshi no Ko":"https://cdn.myanimelist.net/images/manga/3/233991.jpg",
-    "Sasaki e Miyano":"https://cdn.myanimelist.net/images/manga/3/187122.jpg",
-    "Doukyusei (Classmates)":"https://cdn.myanimelist.net/images/manga/3/256467.jpg",
-    "Go for It, Nakamura-kun!!":"https://cdn.myanimelist.net/images/manga/2/196622.jpg",
-    "The Stranger by the Shore":"https://cdn.myanimelist.net/images/manga/2/134281.jpg",
-    "Frieren: Beyond Journey's End":"https://cdn.myanimelist.net/images/anime/1015/138006.jpg",
-    "Fullmetal Alchemist: Brotherhood":"https://cdn.myanimelist.net/images/anime/1208/94745.jpg",
-    "Hunter x Hunter (2011)":"https://cdn.myanimelist.net/images/anime/1337/99013.jpg",
-    "Steins;Gate":"https://cdn.myanimelist.net/images/anime/1935/127974.jpg",
-    "Vinland Saga":"https://cdn.myanimelist.net/images/anime/1500/103005.jpg"
+  // Capas conferidas em bases públicas (AniList, MyAnimeList, Open Library e editoras).
+  // Quando não havia edição exata disponível, usa-se uma capa alternativa da mesma obra.
+  const verifiedCovers={
+    "A Place Further than the Universe":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx99426-ti5BL69Ip3kZ.png",
+    "A Sign of Affection":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx111189-tvPJRVj5nGic.png",
+    "Ajin: Demi-Human":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b79865-rwKmISrhJJyP.jpg",
+    "Akira":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30664-JJq9tosQvlpW.jpg",
+    "Ameiro Paradox":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx49266-0fZMiHqLSAMZ.jpg",
+    "Ao Haru Ride":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx54294-Nabu5Ag0L2ay.jpg",
+    "Ascendance of a Bookworm":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx110800-buaDMQpwzfds.jpg",
+    "Attack on Titan":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx16498-buvcRTBx4NSm.jpg",
+    "Barakamon":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx47051-2Qdu2XyoAv1z.jpg",
+    "Berserk":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30002-Cul4OeN7bYtn.jpg",
+    "Black Clover":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx114652-b4VxxYpvU8id.png",
+    "Blue Lock":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx106130-yPNeuSu75ey1.jpg",
+    "Blue Period":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/2310.jpg",
+    "Blue Sky Complex":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx85609-Ml2TSPdFTa46.jpg",
+    "Bocchi the Rock!":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx130003-HTDmeL4RGeJ4.png",
+    "Chainsaw Man":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx105778-euxXZEIfDY2u.png",
+    "Cherry Magic!":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx108946-k6lCipn5y6Kp.jpg",
+    "Classroom of the Elite":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx94970-q77X5sfRIKvU.jpg",
+    "Cowboy Bebop":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-GCsPm7waJ4kS.png",
+    "Coyote":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx98154-H0xpT0ZoXvRl.jpg",
+    "Dakaichi":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx90765-KtJuReccMJTz.jpg",
+    "Dandadan":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx132029-prGF4gePdSKv.jpg",
+    "Death Note":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30021-FE6kmrfpuKyb.jpg",
+    "Delicious in Dungeon":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx86082-MXizJxzbijdd.jpg",
+    "Dorohedoro":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx31133-Jx6map3Oidz1.png",
+    "Doukyusei (Classmates)":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx48200-oQjohHAOGAr6.jpg",
+    "Dr. Stone":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b98416-L44f4idEGMAX.jpg",
+    "Escape Journey":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/57093-lBHCC7Aloaaj.jpg",
+    "Eyeshield 21":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30043-b2SqUjwSzfIH.png",
+    "Fangs":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx112335-cIuwJPOMzesg.jpg",
+    "Fire Punch":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx87170-nyuwcN7rU4pc.jpg",
+    "Frieren e a Jornada para o Além":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx220518-qL0sb0LwUjJz.jpg",
+    "Frieren: Beyond Journey's End":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx189513-1R9Sryve0K53.png",
+    "Fullmetal Alchemist":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30025-mpPVpCKFTowt.png",
+    "Fullmetal Alchemist: Brotherhood":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx5114-nSWCgQlmOMtj.jpg",
+    "Fumando Atrás do Supermercado com Você":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx147149-9DQ4upJAV2kQ.jpg",
+    "Given":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx87347-GOCU76cl37dK.png",
+    "Go for It, Nakamura-kun!!":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx180228-MuZ7adbGiYVj.jpg",
+    "Golden Kamuy":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx86559-Y4xDmoz4ud43.jpg",
+    "Haikyuu!!":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx181735-xIoXaQmtjkuC.png",
+    "Hana no Miyako de":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx74677-ybpshs3jIA2G.png",
+    "Haru wo Daiteita":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b30775-UTWJRtWbts59.png",
+    "Hidamari ga Kikoeru":"https://cdn.myanimelist.net/images/manga/1/186753.jpg",
+    "Hitorijime My Hero":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx74111-0J0zBVCiJQOe.png",
+    "Horimiya":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx72451-vVXtRwyttjGG.png",
+    "Hunter x Hunter (2011)":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx11061-y5gsT1hoHuHw.png",
+    "I Cannot Reach You":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx105688-I0IysgbFM1ha.png",
+    "Initial D":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx30375-YFIIOwp5kSqW.jpg",
+    "Jujutsu Kaisen":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx101517-H3TdM3g5ZUe9.jpg",
+    "Junjou Romantica":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/765-TAPxKFkDrekO.jpg",
+    "Kaguya-sama: Love Is War":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101921-ufrjLzhSz7L1.jpg",
+    "Kaiju No. 8":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx177806-FJZ4FLhWjRzX.jpg",
+    "Kieta Hatsukoi (My Love Mix-Up!)":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx109921-ZWaFGbK85hFQ.jpg",
+    "Kingdom":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx46765-KPXir4sRqJBW.png",
+    "Kiss Me, Liar":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx125657-qA8FbPJh0eFX.png",
+    "Land of the Lustrous":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx74489-5HtDCFfut8Be.jpg",
+    "Love Stage!!":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx55081-K1TjsLMdkyca.png",
+    "Made in Abyss":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx86551-0EzmsMZiPSu9.jpg",
+    "Magi: The Labyrinth of Magic":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx44790-4Rzup5aNVcVC.png",
+    "Megumi to Tsugumi":"https://cdn.myanimelist.net/images/manga/1/221512.jpg",
+    "Mob Psycho 100":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx85189-06aXUBq5jwce.jpg",
+    "Monster":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30001-Knby7l1jevE7.jpg",
+    "Mushishi":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx96036-ZdS5djDezOrv.jpg",
+    "Mushoku Tensei":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx165131-R4pedWdbZiAW.jpg",
+    "My Dress-Up Darling":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx101583-VI1PT2QGGT8W.jpg",
+    "Nana":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx877-6BUYEWp8By8j.png",
+    "Naruto":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx30011-9yUF1dXWgDOx.jpg",
+    "No Game No Life":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx78397-e5JAq8YfNc3I.jpg",
+    "No. 6":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx54308-TFkomc9h3mcL.png",
+    "Odd Taxi":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx128547-nNekWTKqmvEi.jpg",
+    "One Piece":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30013-BeslEMqiPhlk.jpg",
+    "One-Punch Man":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx74347-sZpmNJ5xLwRK.jpg",
+    "Oshi no Ko":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx117195-r3kf8eF0xkDJ.png",
+    "Our Dining Table":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx103270-vTQTNVtcl1G6.jpg",
+    "Our Not-So-Lonely Planet Travel Guide":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx115348-naonfcU0Q4hR.jpg",
+    "Overlord":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx85934-QbxLx34J8D4o.png",
+    "Pink Heart Jam":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx124639-iD14zSg952oG.jpg",
+    "Psycho-Pass":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx74933-CCBZrsqS8fPb.jpg",
+    "Re:Zero":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx85737-WkWOr5EgwPyo.jpg",
+    "Real":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx93524-b0B6drzaIpPR.png",
+    "Restart After Coming Back Home":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx119664-fEgoERvna95A.png",
+    "Sakamoto Days":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx125828-p78Z8SflkfmO.jpg",
+    "Samurai Champloo":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx205-7tHVFu6dPBm9.png",
+    "Sasaki e Miyano":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx98370-kbWNfSGsNYzH.jpg",
+    "Sekaiichi Hatsukoi":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx132758-VEGA1RXLr4Og.jpg",
+    "Seven Days":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx39296-Onb3c5k2Q5OG.png",
+    "Skip and Loafer":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx109285-HmBZpzsO2zxd.jpg",
+    "Slam Dunk":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30051-5KJyPlO7z5F4.png",
+    "Spice and Wolf":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx33299-nUzvmDAp3fvA.jpg",
+    "Spy x Family":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx108556-NHjkz0BNJhLx.jpg",
+    "Steins;Gate":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx9253-tIUXF2gfU8Sg.jpg",
+    "Ten Count":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx85555-b7hCT4nEh93W.png",
+    "The Ancient Magus' Bride":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx85435-GEy771ZSyuO0.jpg",
+    "The Apothecary Diaries":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/nx99022-Hh2WdyNgR8HM.jpg",
+    "The Case Study of Vanitas":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx86568-IibEQI2zjYFl.jpg",
+    "The Climber":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx37375-wkgev4kXhamw.png",
+    "The Cornered Mouse Dreams of Cheese":"https://cdn.myanimelist.net/images/manga/1/262245.jpg",
+    "The Girl from the Other Side":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx86770-vjBM79Z1GVbs.jpg",
+    "The Night Beyond the Tricornered Window":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx90766-LcW3YMf1ZVTI.png",
+    "The Other World's Books Depend on the Bean Counter":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx183661-3muPFi4LtHmK.jpg",
+    "The Promised Neverland":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx87423-gPNtu8QbGped.jpg",
+    "The Rising of the Shield Hero":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx85442-pIcvm2OjfTjR.jpg",
+    "The Stranger by the Shore":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx112788-yzq8eEwO6wan.jpg",
+    "The Summer Hikaru Died":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx190970-k3dpZS7OSQD7.jpg",
+    "The Two Lions":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx109791-WfAKCKFrXrMT.png",
+    "The Yakuza’s Bias":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx141986-J7rJbI5lRg51.jpg",
+    "Therapy Game":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx101328-bQyQ3jTVnpyW.png",
+    "Tokyo Ghoul":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx63327-glC9cDxYBja9.png",
+    "Twilight Out of Focus":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx111711-4jtgf4KtFxCT.jpg",
+    "Twittering Birds Never Fly":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx58449-scwEXOfqi9jT.jpg",
+    "Vagabond":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30656-9mW113O7rDnA.png",
+    "Vinland Saga":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101348-2fhDFPCuMNiz.jpg",
+    "Violet Evergarden":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21827-ubzq619ZA2E9.png",
+    "Witch Hat Atelier":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx98263-kIeaTXrAbGkj.jpg",
+    "World Trigger":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx78151-o2g4GiqaiPyO.jpg",
+    "Wotakoi: Love Is Hard for Otaku":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx86717-S7z7uizfTfEu.png",
+    "Yona of the Dawn":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx87035-vV2eYMfCiUEG.png",
+    "Yotsuba&!":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30104-sUVzNlTWZ5cu.jpg",
+    "Yuri!!! on Ice":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21709-aqPBDxJPruYR.png",
   };
-  curated.forEach(item=>{if(!item.cover&&verifiedMALCovers[item.title])item.cover=verifiedMALCovers[item.title]});
+  curated.forEach(item=>{if(!item.cover&&verifiedCovers[item.title])item.cover=verifiedCovers[item.title]});
+
 
   const previousTitles=[
     ["Given","Natsuki Kizu","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["Sasaki e Miyano","Shou Harusono","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["Doukyusei (Classmates)","Asumiko Nakamura","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["Cherry Magic!","Yuu Toyota","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["My Love Mix-Up!","Wataru Hinekure e Aruko","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["Twilight Out of Focus","Jyanome","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["I Cannot Reach You","Mika","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["Go for It, Nakamura-kun!!","Syundei","Mangá","BL — Boys' Love","BL — Boys' Love"],
@@ -323,8 +433,8 @@ async function loadFeaturedCatalog(){
     ["Restart After Coming Back Home","Cocomi","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["Blue Sky Complex","Kei Ichikawa","Mangá","BL — Boys' Love","BL — Boys' Love"],
     ["The Night Beyond the Tricornered Window","Tomoko Yamashita","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["No. 6","Atsuko Asano e Hinoki Kino","Mangá","BL — Boys' Love","BL — Boys' Love"],
-    ["The Summer Hikaru Died","Mokumokuren","Mangá","BL — Boys' Love e terror","BL — Boys' Love"],
+    ["No. 6","Atsuko Asano e Hinoki Kino","Mangá","Ficção científica e drama","Mangás para descobrir"],
+    ["The Summer Hikaru Died","Mokumokuren","Mangá","Terror, sobrenatural e drama","Mangás para descobrir"],
     ["The Promised Neverland","Kaiu Shirai","Mangá","Suspense"],
     ["Haikyuu!!","Haruichi Furudate","Mangá","Esportes"],
     ["Slam Dunk","Takehiko Inoue","Mangá","Esportes"],
@@ -357,7 +467,7 @@ async function loadFeaturedCatalog(){
   const present=new Set(curated.map(item=>item.title.toLowerCase()));
   previousTitles.forEach(item=>{if(!present.has(item.title.toLowerCase()))curated.push(item)});
   // Reaplica o mapa depois de inserir os títulos BL que ficam na lista complementar.
-  curated.forEach(item=>{if(!item.cover&&verifiedMALCovers[item.title])item.cover=verifiedMALCovers[item.title]});
+  curated.forEach(item=>{if(!item.cover&&verifiedCovers[item.title])item.cover=verifiedCovers[item.title]});
   const list=[...featuredFallback.filter(x=>x.type==="HQ"),...curated];
   allCatalogItems=list;
   const mangaCount=curated.filter(x=>x.type==="Mangá"&&x.shelf!=="BL — Boys' Love").length;
