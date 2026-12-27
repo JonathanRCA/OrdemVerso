@@ -176,9 +176,25 @@ $("title-grid").addEventListener("click",e=>{
 $("search-input").addEventListener("input",renderCards);
 ["type-filter","status-filter","sort-filter"].forEach(id=>$(id).addEventListener("change",renderCards));
 document.querySelectorAll(".chip").forEach(chip=>chip.addEventListener("click",()=>{quickStatus=chip.dataset.status;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c===chip));$("status-filter").value="Todos";renderCards()}));
-document.querySelectorAll(".nav-item,[data-view]").forEach(btn=>btn.addEventListener("click",()=>{activeView=btn.dataset.view;quickStatus="Todos";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===activeView));document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));$("status-filter").value="Todos";render()}));
-document.querySelector(".brand")?.addEventListener("click",e=>{e.preventDefault();activeView="library";quickStatus="Todos";document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view==="library"));$("status-filter").value="Todos";render();window.scrollTo({top:0,behavior:"smooth"})});
-document.querySelectorAll("[data-filter-type]").forEach(btn=>btn.addEventListener("click",()=>{$("type-filter").value=btn.dataset.filterType;activeView="library";render()}));
+function setView(view,{pushHash=true}={}){
+  activeView=["library","discover","orders","favorites"].includes(view)?view:"library";
+  quickStatus="Todos";
+  document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===activeView));
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));
+  if($("status-filter")) $("status-filter").value="Todos";
+  render();
+  if(pushHash){
+    const hash="#/"+activeView;
+    if(location.hash!==hash) history.pushState({view:activeView},"",hash);
+  }
+}
+window.addEventListener("popstate",(e)=>{
+  const view=e.state?.view || (location.hash||"").replace("#/","");
+  setView(view||"library",{pushHash:false});
+});
+document.querySelectorAll(".nav-item,[data-view]").forEach(btn=>btn.addEventListener("click",()=>{setView(btn.dataset.view)}));
+document.querySelector(".brand")?.addEventListener("click",e=>{e.preventDefault();setView("library");window.scrollTo({top:0,behavior:"smooth"})});
+document.querySelectorAll("[data-filter-type]").forEach(btn=>btn.addEventListener("click",()=>{$("type-filter").value=btn.dataset.filterType;setView("library");}));
 $("clear-filters").addEventListener("click",()=>{$("search-input").value="";$("type-filter").value="Todos";$("status-filter").value="Todos";$("sort-filter").value="recent";quickStatus="Todos";document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("selected",c.dataset.status==="Todos"));render()});
 if(safeStorageGet(THEME_KEY)==="light")document.body.classList.add("light-mode");
 $("theme-toggle").addEventListener("click",()=>{
@@ -423,7 +439,8 @@ async function ensureRealCovers(list,onUpdate){
         return (entry?.imageLinks?.thumbnail||entry?.imageLinks?.smallThumbnail||"").replace(/^http:/,"https:");
       })());
     }
-    const image=await Promise.any(tasks.map(task=>task.then(url=>url||Promise.reject(new Error("No cover match")))));
+    let image="";
+    try{image=await Promise.any(tasks.map(task=>task.then(url=>url||Promise.reject(new Error("No cover match")))));}catch{image="";}
     if(image)item.cover=image;
     return item;
   }
@@ -623,16 +640,24 @@ async function searchCatalog(){
       if(sequence!==catalogSearchSequence)return;
       results=(data.data||[]).map(m=>({id:"jikan-anime-"+m.mal_id,title:m.title,author:(m.studios||[]).map(a=>a.name).join(", "),type:"Anime",year:m.year||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"Animes"})).filter(x=>x.title);
     }else if(type==="BL"){
-      const normalizedQuery=query.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-      const matchesQuery=title=>{const normalized=String(title||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();return normalized.includes(normalizedQuery)||normalizedQuery.split(" ").some(word=>word.length>2&&normalized.includes(word))};
-      const localBL=catalogItems.filter(item=>item.shelf==="BL — Boys' Love"&&matchesQuery(item.title));
-      if(localBL.length){
-        results=localBL.map(item=>({...item}));
-      }else{
+      const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      const normalizedQuery=norm(query);
+      const words=normalizedQuery.split(" ").filter(w=>w.length>1);
+      const matchesQuery=(...titles)=>{
+        const hay=titles.map(norm).filter(Boolean);
+        return hay.some(t=>t===normalizedQuery || t.includes(normalizedQuery) || normalizedQuery.includes(t) || (words.length && words.every(w=>t.includes(w))));
+      };
+      const localBL=(allCatalogItems.length?allCatalogItems:catalogItems).filter(item=>item.shelf==="BL — Boys' Love"&&matchesQuery(item.title,item.author,item.description));
+      let remoteBL=[];
+      try{
         const data=await catalogFetch("https://api.jikan.moe/v4/manga?genres=28&q="+encodeURIComponent(query)+"&limit=25&order_by=popularity&sort=asc");
         if(sequence!==catalogSearchSequence)return;
-        results=(data.data||[]).map(m=>({id:"jikan-bl-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"BL — Boys' Love"})).filter(x=>x.title&&matchesQuery(x.title));
-      }
+        remoteBL=(data.data||[]).map(m=>({id:"jikan-bl-"+m.mal_id,title:m.title,titleEnglish:m.title_english||"",titleJapanese:m.title_japanese||"",author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||"",shelf:"BL — Boys' Love"}))
+          .filter(x=>x.title&&matchesQuery(x.title,x.titleEnglish,x.titleJapanese,x.author));
+      }catch(error){console.warn("BL remoto:",error)}
+      const merged=[...localBL.map(item=>({...item,shelf:"BL — Boys' Love"})),...remoteBL];
+      const seen=new Set();
+      results=merged.filter(item=>{const k=norm(item.title); if(!k||seen.has(k)) return false; seen.add(k); return true;});
     }else if(type==="Mangá"){
       if(byAuthor){
         const people=await catalogFetch("https://api.jikan.moe/v4/people?q="+encodeURIComponent(query)+"&limit=3");
@@ -644,8 +669,9 @@ async function searchCatalog(){
         const normalizeTitle=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
         const jikanSearch=catalogFetch("https://api.jikan.moe/v4/manga?q="+encodeURIComponent(query)+"&limit=15&order_by=popularity&sort=asc").then(data=>(data.data||[]).map(m=>({id:"jikan-"+m.mal_id,title:m.title,author:(m.authors||[]).map(a=>a.name).join(", "),type:"Mangá",year:m.published?.from?.slice(0,4)||"",cover:m.images?.jpg?.large_image_url||m.images?.jpg?.image_url||"",url:m.url,description:m.synopsis||""})).filter(x=>x.title));
         const openLibrarySearch=catalogFetch("https://openlibrary.org/search.json?title="+encodeURIComponent(query)+"&subject=manga&limit=15&fields=key,title,author_name,first_publish_year,cover_i").then(data=>(data.docs||[]).filter(b=>b.title).map(b=>({id:"openlibrary-manga-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"Mangá",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library."})));
-        const candidates=await Promise.any([jikanSearch,openLibrarySearch]);
+        const settled=await Promise.allSettled([jikanSearch,openLibrarySearch]);
         if(sequence!==catalogSearchSequence)return;
+        const candidates=settled.flatMap(r=>r.status==="fulfilled"&&Array.isArray(r.value)?r.value:[]);
         const normalizedQuery=normalizeTitle(query);
         results=candidates.filter(x=>{
           const title=normalizeTitle(x.title);
@@ -660,7 +686,8 @@ async function searchCatalog(){
       const data=await catalogFetch(url);if(sequence!==catalogSearchSequence)return;
       results=(data.docs||[]).filter(b=>b.title).map(b=>({id:"openlibrary-"+b.key,title:b.title,author:(b.author_name||[]).join(", "),type:"HQ",year:b.first_publish_year||"",cover:b.cover_i?"https://covers.openlibrary.org/b/id/"+b.cover_i+"-L.jpg":"",url:"https://openlibrary.org"+b.key,description:"Registro bibliográfico do Open Library."}));
     }
-    const seen=new Set();results=results.filter(x=>{const k=x.id||x.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,30);
+    const normKey=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const seen=new Set();results=results.filter(x=>{const k=normKey(x.title)||x.id; if(!k||seen.has(k))return false;seen.add(k);return true}).slice(0,30);
     if(type==="Mangá"&&!byAuthor)results=groupVolumes(results);
     if(sequence!==catalogSearchSequence)return;
     const withCovers=results.filter(x=>!!x.cover);
@@ -717,22 +744,45 @@ async function performSignedInUserSync(user){
   ]);
   if(itemError||checkError){$("auth-message").textContent="Não foi possível carregar seus dados. Tente novamente.";console.error(itemError||checkError);return}
   await supabase.from("library_items").delete().eq("user_id",user.id).like("client_id","seed-%");
-  const cleanRemoteItems=remoteItems.filter(row=>!String(row.client_id||"").startsWith("seed-"));
-  if(cleanRemoteItems.length){
-    items=cleanRemoteItems.map(row=>({id:row.client_id||row.id,title:row.title,type:row.type,universe:row.universe,author:row.author,status:row.status,progress:row.progress,total:row.total,description:row.description,link:row.link,favorite:row.favorite,cover_url:row.cover_url||"",created:Number(row.created)}));
-  }else{
-    const local=localStorage.getItem(STORAGE_KEY);
-    if(local){
-      try{items=JSON.parse(local).filter(item=>!String(item.id).startsWith("seed-"))}catch{items=[]}
-      if(items.length){
-        const rows=items.map(item=>({user_id:user.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:item.progress||0,total:item.total||0,description:item.description||"",link:item.link||"",favorite:!!item.favorite,cover_url:item.cover_url||"",created:item.created||Date.now()}));
-        const {error}=await supabase.from("library_items").upsert(rows,{onConflict:"user_id,client_id"});
-        if(error)console.error("Import local library:",error);
-      }
-    }else items=[];
+  const cleanRemoteItems=(remoteItems||[]).filter(row=>!String(row.client_id||"").startsWith("seed-"));
+  const remoteMapped=cleanRemoteItems.map(row=>({id:row.client_id||row.id,title:row.title,type:row.type,universe:row.universe,author:row.author,status:row.status,progress:Number(row.progress)||0,total:Number(row.total)||0,description:row.description||"",link:row.link||"",favorite:!!row.favorite,cover_url:row.cover_url||"",created:Number(row.created)||Date.now()}));
+  const local=loadItems();
+  // Mescla segura: mantém itens locais que não existem no remoto e preserva progresso maior.
+  const byId=new Map();
+  remoteMapped.forEach(item=>byId.set(String(item.id),item));
+  local.forEach(localItem=>{
+    const key=String(localItem.id);
+    const remote=byId.get(key);
+    if(!remote){byId.set(key,localItem);return}
+    // Conflito simples: preserva o maior progresso/status mais avançado e campos preenchidos.
+    const statusRank={"Quero começar":0,"Em andamento":1,"Pausado":1,"Concluído":2};
+    const merged={...remote};
+    merged.progress=Math.max(Number(remote.progress)||0,Number(localItem.progress)||0);
+    merged.total=Math.max(Number(remote.total)||0,Number(localItem.total)||0);
+    merged.favorite=!!remote.favorite||!!localItem.favorite;
+    merged.cover_url=remote.cover_url||localItem.cover_url||"";
+    merged.description=(remote.description||"").length>=(localItem.description||"").length?remote.description:localItem.description;
+    merged.link=remote.link||localItem.link||"";
+    merged.universe=remote.universe||localItem.universe||"";
+    merged.author=remote.author||localItem.author||"";
+    if((statusRank[localItem.status]||0)>(statusRank[remote.status]||0))merged.status=localItem.status;
+    if(merged.total>0&&merged.progress>=merged.total)merged.status="Concluído";
+    merged.created=Math.min(Number(remote.created)||Date.now(),Number(localItem.created)||Date.now());
+    byId.set(key,merged);
+  });
+  items=Array.from(byId.values()).filter(item=>item&&item.id!=null&&!String(item.id).startsWith("seed-"));
+  // Envia ao remoto o que veio do local/mescla (upsert).
+  if(items.length){
+    const rows=items.map(item=>({user_id:user.id,client_id:String(item.id),title:item.title,type:item.type,universe:item.universe||"",author:item.author||"",status:item.status,progress:Math.max(0,Number(item.progress)||0),total:Math.max(0,Number(item.total)||0),description:item.description||"",link:item.link||"",favorite:!!item.favorite,cover_url:item.cover_url||"",created:Number(item.created)||Date.now()}));
+    const {error}=await supabase.from("library_items").upsert(rows,{onConflict:"user_id,client_id"});
+    if(error)console.error("Sync merge library:",error);
   }
-  orderChecks={};
-  remoteChecks.forEach(row=>{orderChecks[row.guide_id+"-"+row.entry_index]=row.completed});
+  const mergedChecks=loadOrderChecks();
+  (remoteChecks||[]).forEach(row=>{mergedChecks[row.guide_id+"-"+row.entry_index]=!!row.completed||!!mergedChecks[row.guide_id+"-"+row.entry_index]});
+  orderChecks=mergedChecks;
+  // Sobe checks locais que ainda não estavam no remoto.
+  const checkRows=Object.entries(orderChecks).map(([key,completed])=>{const sep=key.lastIndexOf("-");const guideId=key.slice(0,sep);const entryIndex=Number(key.slice(sep+1));return guideId&&Number.isInteger(entryIndex)&&entryIndex>=0?{user_id:user.id,guide_id:guideId,entry_index:entryIndex,completed:!!completed}:null}).filter(Boolean);
+  if(checkRows.length){const {error}=await supabase.from("guide_progress").upsert(checkRows,{onConflict:"user_id,guide_id,entry_index"});if(error)console.error("Sync merge checks:",error)}
   safeStorageSet(STORAGE_KEY,JSON.stringify(items));
   safeStorageSet("ordemverso-order-checks",JSON.stringify(orderChecks));
   cloudReady=true;render();
@@ -765,11 +815,24 @@ $("auth-open").addEventListener("click",()=>{$("auth-message").textContent=curre
 $("auth-close").addEventListener("click",()=>$("auth-dialog").close());
 $("auth-signup").addEventListener("click",()=>authAction("signup"));
 $("auth-form").addEventListener("submit",e=>{e.preventDefault();authAction("login")});
-$("auth-logout").addEventListener("click",async()=>{if(supabase)await supabase.auth.signOut();currentUser=null;cloudReady=false;localStorage.removeItem(STORAGE_KEY);localStorage.removeItem("ordemverso-order-checks");$("auth-label").textContent="Entrar / Criar conta";$("auth-logout").hidden=true;$("auth-dialog").close();items=[];orderChecks={};render()});
+$("auth-logout").addEventListener("click",async()=>{
+  try{if(supabase)await supabase.auth.signOut()}catch(error){console.warn("Logout:",error)}
+  currentUser=null;cloudReady=false;
+  // Preserva a biblioteca local ao sair (não apaga dados do visitante/dispositivo).
+  items=loadItems();
+  orderChecks=loadOrderChecks();
+  $("auth-label").textContent="Entrar / Criar conta";
+  $("auth-logout").hidden=true;
+  $("auth-message").textContent="Você saiu da conta. Sua biblioteca local continua neste dispositivo.";
+  $("auth-dialog").close();
+  render();
+});
 // O SDK do Supabase é carregado em segundo plano para nunca bloquear a navegação.
 ensureSupabase().then(()=>{
   supabase.auth.getSession().then(({data})=>{if(data.session)syncSignedInUser(data.session.user)}).catch(error=>console.error("Auth session:",error));
   supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser)syncSignedInUser(session.user);if(!session){currentUser=null;cloudReady=false}});
 }).catch(error=>console.warn("Sincronização em segundo plano indisponível:",error));
 
+const initialView=(location.hash||"").replace("#/","");
+if(["library","discover","orders","favorites"].includes(initialView)){activeView=initialView;document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===activeView));}
 render();
